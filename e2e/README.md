@@ -132,7 +132,9 @@ Partially covered, worth knowing the edges of:
   duplicate ids stay unchecked.   **Checkout tab order** is covered by
   `a11y/checkout-focus-order.spec.ts` (WCAG 2.4.3); other routes still have
   no focus-sequence specs. **320px reflow** (WCAG 1.4.10) is covered by
-  `a11y/reflow.spec.ts` on home, cart, checkout, and login.
+  `a11y/reflow.spec.ts` on home, products, cart, checkout, login, and the
+  customer account routes (overview, profile, orders, addresses, security,
+  wishlist).
 
 ## Flags / known issues
 
