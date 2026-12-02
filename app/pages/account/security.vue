@@ -140,7 +140,7 @@ async function onConfirmSignOutAll() {
 
 <template>
   <NuxtLayout>
-    <div class="c-account-security p-6 max-w-2xl mx-auto space-y-8">
+    <div class="c-account-security mx-auto w-full min-w-0 max-w-2xl space-y-8 p-4 sm:p-6">
       <div>
         <h1 class="text-2xl font-bold">
           {{ t('account.settings.security.title') }}
@@ -233,7 +233,7 @@ async function onConfirmSignOutAll() {
       <!-- Active sessions -->
       <UCard>
         <template #header>
-          <div class="flex items-center justify-between gap-4">
+          <div class="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
             <h2 class="font-semibold">
               {{ t('account.settings.security.sessions.title') }}
             </h2>
@@ -241,6 +241,7 @@ async function onConfirmSignOutAll() {
               color="error"
               variant="outline"
               size="sm"
+              class="justify-center sm:shrink-0"
               @click="() => { signOutAllOpen = true }"
             >
               {{ t('account.settings.security.signOutAll.button') }}

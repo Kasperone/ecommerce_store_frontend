@@ -9,6 +9,14 @@ import type { SessionResponse } from '~/composables/queries/useSessions'
  * rows, badges the caller's current session, and emits `revoke` with a session
  * when its Revoke button is pressed. The current session has no revoke button
  * (use "sign out everywhere" / plain logout for that).
+ *
+ * At <sm the table reflows into a stacked list (WCAG 1.4.10) so the wide
+ * date/IP columns cannot inflate documentElement.scrollWidth. Thead stays in
+ * the DOM (sr-only on small screens) so column headers remain available to AT.
+ *
+ * The scroller is `relative` on purpose: `sr-only` spans are absolutely
+ * positioned, and without a positioned scroller they escape its clip and
+ * inflate documentElement.scrollWidth (the table's off-screen columns count).
  */
 
 const props = defineProps<{
@@ -35,12 +43,12 @@ const rows = computed(() => props.sessions)
 </script>
 
 <template>
-  <div class="c-sessions-table overflow-x-auto">
+  <div class="c-sessions-table relative w-full min-w-0 max-w-full overflow-x-auto">
     <table class="w-full text-sm text-left">
       <caption class="sr-only">
         {{ t('account.settings.security.sessions.caption') }}
       </caption>
-      <thead class="border-b border-gray-200 dark:border-gray-800">
+      <thead class="border-b border-gray-200 dark:border-gray-800 max-sm:sr-only">
         <tr class="text-gray-600 dark:text-gray-400">
           <th
             scope="col"
@@ -99,11 +107,11 @@ const rows = computed(() => props.sessions)
           v-for="session in rows"
           v-else
           :key="session.id"
-          class="border-b border-gray-100 dark:border-gray-900 last:border-0"
+          class="border-b border-gray-100 dark:border-gray-900 last:border-0 max-sm:block max-sm:py-3"
         >
-          <td class="py-3 pr-4">
-            <div class="flex items-center gap-2">
-              <span class="truncate max-w-xs">
+          <td class="py-3 pr-4 max-sm:block max-sm:w-full max-sm:py-1 max-sm:pr-0">
+            <div class="flex min-w-0 max-w-xs items-center gap-2">
+              <span class="min-w-0 truncate">
                 {{ session.user_agent || t('account.settings.security.sessions.unknownDevice') }}
               </span>
               <!--
@@ -118,22 +126,25 @@ const rows = computed(() => props.sessions)
                 color="primary"
                 variant="subtle"
                 size="sm"
-                class="text-primary-800! dark:text-primary-400!"
+                class="shrink-0 text-primary-800! dark:text-primary-400!"
               >
                 {{ t('account.settings.security.sessions.current') }}
               </UBadge>
             </div>
           </td>
-          <td class="py-3 pr-4 text-gray-600 dark:text-gray-400">
-            {{ session.created_ip || '—' }}
+          <td class="py-3 pr-4 text-gray-600 dark:text-gray-400 max-sm:block max-sm:w-full max-sm:py-1 max-sm:pr-0">
+            <span class="mr-1 font-medium text-gray-500 sm:hidden">{{ t('account.settings.security.sessions.ip') }}:</span>
+            <span class="break-all">{{ session.created_ip || '—' }}</span>
           </td>
-          <td class="py-3 pr-4 text-gray-600 dark:text-gray-400">
+          <td class="py-3 pr-4 text-gray-600 dark:text-gray-400 max-sm:block max-sm:w-full max-sm:py-1 max-sm:pr-0">
+            <span class="mr-1 font-medium text-gray-500 sm:hidden">{{ t('account.settings.security.sessions.signedIn') }}:</span>
             {{ formatDate(session.created_at) }}
           </td>
-          <td class="py-3 pr-4 text-gray-600 dark:text-gray-400">
+          <td class="py-3 pr-4 text-gray-600 dark:text-gray-400 max-sm:block max-sm:w-full max-sm:py-1 max-sm:pr-0">
+            <span class="mr-1 font-medium text-gray-500 sm:hidden">{{ t('account.settings.security.sessions.expires') }}:</span>
             {{ formatDate(session.expires_at) }}
           </td>
-          <td class="py-3 text-right">
+          <td class="py-3 text-right max-sm:block max-sm:w-full max-sm:py-2 max-sm:text-left">
             <UButton
               v-if="!session.current"
               color="error"

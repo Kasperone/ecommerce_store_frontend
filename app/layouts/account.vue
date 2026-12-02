@@ -40,7 +40,12 @@
             </template>
           </USlideover>
 
-          <div class="min-w-0 flex-1">
+          <!--
+            `w-full max-w-full` matters on mobile: the parent is not a flex row
+            below md, so min-w-0 alone does not stop a wide child (sessions
+            table) from inflating document scrollWidth.
+          -->
+          <div class="min-w-0 w-full max-w-full flex-1">
             <slot />
           </div>
         </div>
