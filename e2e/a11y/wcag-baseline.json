@@ -3,9 +3,7 @@
   "en:account-addresses": [],
   "en:account-orders": [],
   "en:account-profile": [],
-  "en:account-security": [
-    "color-contrast"
-  ],
+  "en:account-security": [],
   "en:account-wishlist": [],
   "en:admin-audit-log": [],
   "en:admin-banners": [],
@@ -53,9 +51,7 @@
   "pl:account-addresses": [],
   "pl:account-orders": [],
   "pl:account-profile": [],
-  "pl:account-security": [
-    "color-contrast"
-  ],
+  "pl:account-security": [],
   "pl:account-wishlist": [],
   "pl:admin-audit-log": [],
   "pl:admin-banners": [],

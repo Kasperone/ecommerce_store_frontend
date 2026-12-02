@@ -128,7 +128,22 @@ const ROUTES: Route<Ctx>[] = [
     key: 'account-security',
     path: () => '/account/security',
     access: 'customer',
-    ready: page => headingReady(page),
+    // The heading paints from SSR, before hydration. The sessions query is
+    // client-gated, so a scan in that window misses the current-session
+    // badge, which fails color-contrast on its own (green-700 on the primary
+    // wash, 4.32:1 at 10px). Wait for a real row — the sweep's customer
+    // always has the session it just opened.
+    //
+    // 60s, not Playwright's 5s default. `session-revoke.spec.ts` gives this
+    // table 30s only after a separate 60s hydration gate. Here the heading
+    // is not that gate, so the row wait has to cover hydration plus the query.
+    // A timeout fails the sweep outright now that the baseline entries are gone.
+    ready: async (page) => {
+      await headingReady(page)
+      await expect(
+        page.locator('.c-sessions-table tbody td:not([colspan])').first(),
+      ).toBeVisible({ timeout: 60_000 })
+    },
   },
   {
     key: 'account-wishlist',
