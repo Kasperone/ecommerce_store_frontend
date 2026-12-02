@@ -12,6 +12,9 @@ test.use({
 })
 test.setTimeout(120_000)
 
+const LONG_USER_AGENT
+  = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4.1 Safari/605.1.15 E2EReflowLongUserAgent'
+
 type CartSeedItem = {
   productId: number
   variantId: null
@@ -166,13 +169,21 @@ test.describe('Storefront reflow at 320px', () => {
   })
 
   test('account security has no horizontal overflow @smoke', async ({ page }) => {
+    // A second session with a realistic, long user agent: the device cell is
+    // the widest content in the sessions table.
+    const api = await ApiClient.create()
+    try {
+      await api.loginViaApi(customer.email, customer.password, LONG_USER_AGENT)
+    }
+    finally {
+      await api.dispose()
+    }
     await asCustomer(page)
     await page.goto('/account/security')
     // Heading paints from SSR before the client-gated sessions query resolves.
-    // Wait for a real row so the sessions table (overflow-x-auto) is in the layout.
-    await expect(
-      page.locator('.c-sessions-table tbody td:not([colspan])').first(),
-    ).toBeVisible({ timeout: 60_000 })
+    // Wait for both rows so the table is fully laid out before measuring.
+    const rows = page.locator('.c-sessions-table tbody tr:not(:has(td[colspan]))')
+    await expect.poll(() => rows.count(), { timeout: 60_000 }).toBeGreaterThanOrEqual(2)
     await assertNoHorizontalOverflow(page)
   })
 
