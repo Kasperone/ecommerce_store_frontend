@@ -24,20 +24,14 @@
   "en:admin-pages": [],
   "en:admin-payment-terms": [],
   "en:admin-price-lists": [],
-  "en:admin-product-new": [
-    "label",
-    "nested-interactive"
-  ],
+  "en:admin-product-new": [],
   "en:admin-products": [],
   "en:admin-quotes": [],
   "en:admin-reports": [],
   "en:admin-returns": [],
   "en:admin-reviews": [],
   "en:admin-segments": [],
-  "en:admin-settings": [
-    "label",
-    "nested-interactive"
-  ],
+  "en:admin-settings": [],
   "en:admin-shipping": [],
   "en:admin-staff": [],
   "en:admin-tax": [],
@@ -80,20 +74,14 @@
   "pl:admin-pages": [],
   "pl:admin-payment-terms": [],
   "pl:admin-price-lists": [],
-  "pl:admin-product-new": [
-    "label",
-    "nested-interactive"
-  ],
+  "pl:admin-product-new": [],
   "pl:admin-products": [],
   "pl:admin-quotes": [],
   "pl:admin-reports": [],
   "pl:admin-returns": [],
   "pl:admin-reviews": [],
   "pl:admin-segments": [],
-  "pl:admin-settings": [
-    "label",
-    "nested-interactive"
-  ],
+  "pl:admin-settings": [],
   "pl:admin-shipping": [],
   "pl:admin-staff": [],
   "pl:admin-tax": [],
