@@ -135,14 +135,18 @@ const submit = async (payload: FormSubmitEvent<LoginFormData>) => {
           v-if="errorMessage"
           #validation
         >
-          <UAlert
-            color="error"
-            variant="soft"
-            :title="t('auth.errorSigningIn')"
-            :description="errorMessage"
-            :close-button="{ icon: 'i-lucide-x', color: 'error', variant: 'link' }"
-            @close="errorMessage = ''"
-          />
+          <!-- UAlert's root is not an alert, so a refused sign-in would be
+               silent to assistive tech. -->
+          <div role="alert">
+            <UAlert
+              color="error"
+              variant="soft"
+              :title="t('auth.errorSigningIn')"
+              :description="errorMessage"
+              :close="{ icon: 'i-lucide-x', color: 'error', variant: 'link' }"
+              @update:open="(open: boolean) => { if (!open) errorMessage = '' }"
+            />
+          </div>
         </template>
 
         <template #password-hint>
