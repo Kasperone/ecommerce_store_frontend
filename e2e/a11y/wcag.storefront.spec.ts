@@ -128,7 +128,14 @@ const ROUTES: Route<Ctx>[] = [
     key: 'account-security',
     path: () => '/account/security',
     access: 'customer',
-    ready: page => headingReady(page),
+    // The heading paints before the sessions query resolves. A scan in that
+    // window misses the current-session badge, which fails color-contrast on
+    // its own (green-700 on the primary wash, 4.32:1 at 10px). Wait for a
+    // real row — the sweep's customer always has the session it just opened.
+    ready: async (page) => {
+      await headingReady(page)
+      await expect(page.locator('.c-sessions-table tbody td:not([colspan])').first()).toBeVisible()
+    },
   },
   {
     key: 'account-wishlist',

@@ -106,11 +106,19 @@ const rows = computed(() => props.sessions)
               <span class="truncate max-w-xs">
                 {{ session.user_agent || t('account.settings.security.sessions.unknownDevice') }}
               </span>
+              <!--
+                Same pair the account nav already stepped off (finding A2):
+                subtle primary is text-primary (green-700, #008236) on
+                bg-primary/10 (#e5f3eb) = 4.32:1 at 10px. primary-800 clears
+                it. Dark mode already uses primary-400; the `!` keeps that
+                from being overridden by text-primary in the component class.
+              -->
               <UBadge
                 v-if="session.current"
                 color="primary"
                 variant="subtle"
                 size="sm"
+                class="text-primary-800! dark:text-primary-400!"
               >
                 {{ t('account.settings.security.sessions.current') }}
               </UBadge>

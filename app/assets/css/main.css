@@ -28,6 +28,25 @@
   --ui-primary: var(--ui-color-primary-400);
 }
 
+/* WCAG AA: Nuxt UI's error red-500 (#fb2c36) is 3.81:1 on white and 3.28:1
+ * on the soft `bg-error/10` wash — both under the 4.5:1 floor. That was the
+ * last color-contrast failure in the page sweep (the account-security
+ * "Sign out everywhere" outline button, 12px). red-600 clears white (4.77:1)
+ * but is 3.97:1 on its own soft wash, so the step that clears both is
+ * red-700 (6.42:1 on white, 5.30:1 on the wash). Dark mode already resolves
+ * error to red-400 (6.17:1 on the dark background); pin it, because red-700
+ * there is 2.78:1 and an unlayered :root rule would otherwise follow into
+ * .dark. */
+:root,
+:host,
+.light {
+  --ui-error: var(--ui-color-error-700);
+}
+
+.dark {
+  --ui-error: var(--ui-color-error-400);
+}
+
 /* Global cursor: clickable elements (buttons, links, checkboxes, radios,
  * select triggers, summary, role=button) get a pointer hover so users can
  * see what is interactive. Disabled elements keep `not-allowed`. */
