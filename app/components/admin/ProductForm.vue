@@ -170,10 +170,30 @@ const slugManuallyEdited = ref(false)
 // EN/PL locale tabs for the localized title + description (mirrors the
 // category form). Slug/SKU/category/pricing are shared, not per-locale.
 const localeTab = ref<'en' | 'pl'>('en')
-const localeTabItems = computed(() => [
+const tabs = computed(() => [
   { value: 'en' as const, label: t('admin.products.tabs.en', { default: 'English' }) },
   { value: 'pl' as const, label: t('admin.products.tabs.pl', { default: 'Polski' }) },
 ])
+
+// Arrow keys keep the tab pattern. They select, unlike Tab: Tab must be able
+// to land on the inactive locale without revealing its pane (see the template).
+function onLocaleTabKeydown(event: KeyboardEvent, index: number) {
+  const key = event.key
+  const count = tabs.value.length
+  let next = index
+  if (key === 'ArrowRight') next = (index + 1) % count
+  else if (key === 'ArrowLeft') next = (index - 1 + count) % count
+  else if (key === 'Home') next = 0
+  else if (key === 'End') next = count - 1
+  else return
+  event.preventDefault()
+  const tab = tabs.value[next]
+  if (!tab) return
+  localeTab.value = tab.value
+  const current = event.currentTarget
+  if (!(current instanceof HTMLElement)) return
+  current.parentElement?.querySelectorAll<HTMLElement>('[role="tab"]')[next]?.focus()
+}
 
 watch(
   () => props.product,
@@ -419,43 +439,55 @@ const submitLabel = computed(() => props.submitLabel ?? t('admin.products.action
       </h2>
 
       <!--
-        Client-only on purpose: server-rendered, this `UTabs` never hydrates its
-        interactivity. The markup and ARIA come out correct and no console error
-        fires, but the trigger emits nothing — clicking "Polski" left
-        `aria-selected="false"` and the PL pane never opened, so **every Polish
-        product field on this form was unreachable**. The same bug was found and
-        fixed on business self-signup (`forms/SignUpForm.vue`); this call site
-        had the identical latent version.
+        Plain tabs, not UTabs. UTabs uses roving tabindex, so Tab skips the
+        inactive locale, and focusing that tab (automatic activation) would
+        swap the v-show pane and pull its fields into the tab order. Both
+        locales stay in the sequence; only click, Enter, Space, or arrows
+        change which pane is shown (WCAG 2.4.3).
 
-        The dead tab bar was also the cause of the WCAG AA contrast failure that
-        surfaced it: with no hydration the active-tab indicator never paints, so
-        the active label rendered near-white on the bare grey track (1.09:1).
+        Two earlier UTabs bugs stay fixed by not using it. A server-rendered
+        UTabs never hydrated, so clicking "Polski" left `aria-selected="false"`
+        and every Polish field was unreachable. And an inactive trigger in
+        `text-muted` (neutral-500) on the `bg-elevated` track (neutral-100)
+        measured 4.34:1 — under the 4.5:1 AA floor. Inactive labels stay
+        `text-toned` (neutral-600, 6.92:1). Pinned at this call site rather
+        than by moving `--ui-text-muted` globally.
 
-        The `ui.trigger` override is the second half of that fix. Nuxt UI styles
-        an inactive trigger `text-muted` (neutral-500), which on the `bg-elevated`
-        track (neutral-100) measures 4.34:1 — under the 4.5:1 AA floor. One step
-        to `text-toned` (neutral-600) gives 6.92:1. Scoped to
-        `data-[state=inactive]` so the ACTIVE label keeps its white-on-pill
-        treatment, which already passes. Pinned at the call site rather than by
-        moving `--ui-text-muted` globally — the same call that was made for A1.
-
-        Panels render as siblings (`:content="false"`) — the `v-show` divs below
-        — so the EN pane still server-renders instead of the whole form going
-        blank until hydration.
+        Panes stay `v-show` siblings so the English fields still server-render.
       -->
-      <ClientOnly>
-        <UTabs
-          v-model="localeTab"
-          :items="localeTabItems"
-          :content="false"
-          class="w-full"
-          :ui="{ trigger: 'data-[state=inactive]:text-toned' }"
-        />
-      </ClientOnly>
+      <div
+        role="tablist"
+        class="relative flex w-full border-b border-default -mb-px"
+      >
+        <button
+          v-for="(tab, index) in tabs"
+          :key="tab.value"
+          type="button"
+          role="tab"
+          :aria-selected="localeTab === tab.value"
+          :data-state="localeTab === tab.value ? 'active' : 'inactive'"
+          :class="[
+            'relative inline-flex items-center px-3 py-1.5 text-sm font-medium rounded-md',
+            'outline-primary/25 focus-visible:outline-3',
+            'data-[state=active]:text-primary data-[state=inactive]:text-toned',
+            'hover:data-[state=inactive]:text-default',
+          ]"
+          @click="localeTab = tab.value"
+          @keydown="onLocaleTabKeydown($event, index)"
+        >
+          {{ tab.label }}
+          <span
+            v-if="localeTab === tab.value"
+            class="absolute inset-x-0 -bottom-px h-px bg-primary"
+            aria-hidden="true"
+          />
+        </button>
+      </div>
 
       <div
         v-show="localeTab === 'en'"
         class="space-y-4"
+        data-locale-pane="en"
       >
         <UFormField
           :label="t('admin.products.fields.name')"
@@ -517,6 +549,7 @@ const submitLabel = computed(() => props.submitLabel ?? t('admin.products.action
       <div
         v-show="localeTab === 'pl'"
         class="space-y-4"
+        data-locale-pane="pl"
       >
         <UFormField
           :label="t('admin.products.fields.name')"
@@ -622,10 +655,17 @@ const submitLabel = computed(() => props.submitLabel ?? t('admin.products.action
           :label="t('admin.products.fields.condition')"
           name="condition"
         >
-          <USelectMenu
+          <!--
+            The trigger's text is the selected option ("New"), so without an
+            explicit name the focus trail is that option rather than the field
+            label. USelectMenu's trigger also hardcodes aria-label="Show popup"
+            and tabindex="-1", which removes the field from the tab order.
+          -->
+          <USelect
             v-model="state.condition"
             :items="conditionItems"
             value-key="value"
+            :aria-label="t('admin.products.fields.condition')"
             :disabled="loading"
             class="w-full"
           />
@@ -677,11 +717,15 @@ const submitLabel = computed(() => props.submitLabel ?? t('admin.products.action
         name="category_id"
         :hint="t('admin.products.hints.category')"
       >
-        <USelectMenu
+        <!--
+          Same naming fix as Condition. The closed trigger reads "No category"
+          (or a category name), which is not the field label.
+        -->
+        <USelect
           v-model="categoryValue"
           :items="categoryItems"
           value-key="value"
-          searchable
+          :aria-label="t('admin.products.fields.category')"
           :disabled="loading"
           class="w-full"
         />
@@ -790,11 +834,15 @@ const submitLabel = computed(() => props.submitLabel ?? t('admin.products.action
         name="tax_category_id"
         :help="t('admin.products.fields.taxCategoryHelp')"
       >
-        <USelectMenu
+        <!--
+          Same naming fix as Condition. The closed trigger reads the selected
+          category (for example "Standard (23%)"), which is not the field label.
+        -->
+        <USelect
           v-model="taxCategoryValue"
           :items="taxCategoryItems"
           value-key="value"
-          searchable
+          :aria-label="t('admin.products.fields.taxCategory')"
           :disabled="loading"
           class="w-full sm:w-72"
         />

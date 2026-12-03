@@ -76,12 +76,14 @@ const ADMIN_PATHS: Array<[key: string, path: string]> = [
 
 /** Routes where "a heading has painted" is NOT a sufficient readiness signal.
  *
- *  ⚠️ `admin-product-new`'s locale tab bar lives inside `<ClientOnly>`, so it is
- *  absent from the SSR output entirely and only appears after hydration. A
- *  heading-only wait lets axe scan the page BEFORE the tabs paint — which would
- *  report the tab bar clean by never having seen it. That is the same class of
- *  meaningless pass as scanning a spinner, and it would have silently hidden the
- *  very violation (B3) that this route was added to catch. */
+ *  ⚠️ `admin-product-new`'s locale tabs used to live inside `<ClientOnly>`, so
+ *  they were absent from the SSR output and only appeared after hydration. A
+ *  heading-only wait let axe scan the page BEFORE the tabs painted — which
+ *  reported the tab bar clean by never having seen it. That is the same class
+ *  of meaningless pass as scanning a spinner, and it would have silently hidden
+ *  the very violation (B3) that this route was added to catch. The tabs are
+ *  plain buttons in the SSR markup now; the wait stays so a scan still cannot
+ *  finish on the heading alone. */
 const EXTRA_READY: Record<string, (page: Page) => Promise<void>> = {
   'admin-product-new': async (page) => {
     await adminReady(page)
