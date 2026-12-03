@@ -150,10 +150,12 @@ const submit = async (payload: FormSubmitEvent<LoginFormData>) => {
         </template>
 
         <template #password-hint>
+          <!-- Kept in tab order: this is the only password-recovery control
+               on the page (WCAG 2.1.1). It belongs with the password field,
+               before Login (WCAG 2.4.3). -->
           <ULink
             :to="localePath('/password-recovery')"
             class="text-primary font-medium"
-            tabindex="-1"
           >{{ t('auth.forgotPassword') }}</ULink>
         </template>
 
