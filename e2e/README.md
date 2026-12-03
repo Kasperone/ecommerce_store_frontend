@@ -130,10 +130,11 @@ Partially covered, worth knowing the edges of:
 - **Page-level a11y** — `axe-core` + `vitest-axe` cover 20+ components, but
   never a composed page, so landmark structure, heading order, and cross-component
   duplicate ids stay unchecked. **Tab order** (WCAG 2.4.3) is covered for
-  checkout (`a11y/checkout-focus-order.spec.ts`) and for login, password
+  checkout (`a11y/checkout-focus-order.spec.ts`), for login, password
   recovery, personal sign-up, account profile, and account security
-  (`a11y/auth-focus-order.spec.ts`). The address modal and admin routes still
-  have no focus-sequence specs. **320px reflow** (WCAG 1.4.10) is covered by
+  (`a11y/auth-focus-order.spec.ts`), and for the add-address dialog
+  (`a11y/address-focus-order.spec.ts`). Admin routes still have no
+  focus-sequence specs. **320px reflow** (WCAG 1.4.10) is covered by
   `a11y/reflow.spec.ts` on home, products, cart, checkout, login, and the
   customer account routes (overview, profile, orders, addresses, security,
   wishlist).

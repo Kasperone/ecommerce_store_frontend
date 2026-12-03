@@ -164,10 +164,14 @@ defineExpose({ state })
         name="country"
         required
       >
+        <!-- The trigger's text is the placeholder, so without an explicit name
+             the accessible name (and the focus trail) is "Select a country"
+             rather than the field label. -->
         <USelect
           v-model="state.country"
           :items="countryItems"
           :placeholder="t('account.settings.addresses.form.countryPlaceholder')"
+          :aria-label="t('account.settings.addresses.form.country')"
           class="w-full"
         />
       </UFormField>
