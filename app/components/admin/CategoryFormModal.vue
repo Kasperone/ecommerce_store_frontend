@@ -248,6 +248,26 @@ const tabs = computed(() => [
   { value: 'pl' as const, label: t('admin.categories.tabs.pl', { default: 'Polski' }) },
 ])
 
+// Arrow keys keep the tab pattern. They select, unlike Tab: Tab must be able
+// to land on the inactive locale without revealing its pane (see the template).
+function onLocaleTabKeydown(event: KeyboardEvent, index: number) {
+  const key = event.key
+  const count = tabs.value.length
+  let next = index
+  if (key === 'ArrowRight') next = (index + 1) % count
+  else if (key === 'ArrowLeft') next = (index - 1 + count) % count
+  else if (key === 'Home') next = 0
+  else if (key === 'End') next = count - 1
+  else return
+  event.preventDefault()
+  const tab = tabs.value[next]
+  if (!tab) return
+  localeTab.value = tab.value
+  const current = event.currentTarget
+  if (!(current instanceof HTMLElement)) return
+  current.parentElement?.querySelectorAll<HTMLElement>('[role="tab"]')[next]?.focus()
+}
+
 const title = computed(() =>
   mode.value === 'create'
     ? t('admin.categories.actions.create', { default: 'New category' })
@@ -282,12 +302,41 @@ const title = computed(() =>
         class="space-y-6"
         @submit="onSubmit"
       >
-        <UTabs
-          v-model="localeTab"
-          :items="tabs"
-          value-key="value"
-          variant="link"
-        />
+        <!--
+          Plain tabs, not UTabs. UTabs uses roving tabindex, so Tab skips the
+          inactive locale, and focusing that tab (automatic activation) would
+          swap the v-show pane and pull its fields into the tab order. Both
+          locales stay in the sequence; only click, Enter, Space, or arrows
+          change which pane is shown (WCAG 2.4.3).
+        -->
+        <div
+          role="tablist"
+          class="relative flex w-full border-b border-default -mb-px"
+        >
+          <button
+            v-for="(tab, index) in tabs"
+            :key="tab.value"
+            type="button"
+            role="tab"
+            :aria-selected="localeTab === tab.value"
+            :data-state="localeTab === tab.value ? 'active' : 'inactive'"
+            :class="[
+              'relative inline-flex items-center px-3 py-1.5 text-sm font-medium rounded-md',
+              'outline-primary/25 focus-visible:outline-3',
+              'data-[state=active]:text-primary data-[state=inactive]:text-muted',
+              'hover:data-[state=inactive]:text-default',
+            ]"
+            @click="localeTab = tab.value"
+            @keydown="onLocaleTabKeydown($event, index)"
+          >
+            {{ tab.label }}
+            <span
+              v-if="localeTab === tab.value"
+              class="absolute inset-x-0 -bottom-px h-px bg-primary"
+              aria-hidden="true"
+            />
+          </button>
+        </div>
 
         <div
           v-show="localeTab === 'en'"
