@@ -153,9 +153,28 @@ describe('ProductForm', () => {
     const wrapper = await mountSuspended(ProductForm, {
       props: { categories: baseCategories, taxCategories: baseTaxCategories },
     })
-    const html = wrapper.html()
-    expect(html).toContain('English')
-    expect(html).toContain('Polski')
+    const tabs = wrapper.findAll('[role="tab"]')
+    expect(tabs.map(tab => tab.text())).toEqual(['English', 'Polski'])
+    // Both tabs stay in the tab sequence. Roving tabindex would skip Polski,
+    // and focusing it must not be what reveals the pane.
+    for (const tab of tabs) {
+      expect(tab.attributes('tabindex')).not.toBe('-1')
+    }
+    expect(tabs[1]!.attributes('data-state')).toBe('inactive')
+    expect(tabs[1]!.classes()).toContain('data-[state=inactive]:text-toned')
+  })
+
+  it('names Condition, Category, and Tax category with the field label', async () => {
+    const wrapper = await mountSuspended(ProductForm, {
+      props: { categories: baseCategories, taxCategories: baseTaxCategories },
+    })
+    for (const label of ['Condition', 'Category', 'Tax category']) {
+      const fieldLabel = wrapper.findAll('label').find(el => el.text().trim() === label)
+      expect(fieldLabel?.text().trim()).toBe(label)
+      const control = wrapper.get(`#${fieldLabel!.attributes('for')}`)
+      expect(control.attributes('aria-label')).toBe(label)
+      expect(control.attributes('tabindex')).not.toBe('-1')
+    }
   })
 
   it('hydrates the Polish fields from an existing product', async () => {
