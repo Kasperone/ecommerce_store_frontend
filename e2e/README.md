@@ -140,8 +140,9 @@ Partially covered, worth knowing the edges of:
   (`a11y/product-edit-focus-order.spec.ts`), for the variant matrix
   on that page (`a11y/product-variants-focus-order.spec.ts`), for the
   new-warehouse dialog (`a11y/warehouse-focus-order.spec.ts`), for the
-  new-tax-category dialog (`a11y/tax-category-focus-order.spec.ts`), and for the
-  new-price-list dialog (`a11y/price-list-focus-order.spec.ts`). The other
+  new-tax-category dialog (`a11y/tax-category-focus-order.spec.ts`), for the
+  new-price-list dialog (`a11y/price-list-focus-order.spec.ts`), and for the
+  new-payment-term dialog (`a11y/payment-term-focus-order.spec.ts`). The other
   admin routes still have no focus-sequence specs. **320px reflow**
   (WCAG 1.4.10) is covered by
   `a11y/reflow.spec.ts` on home, products, cart, checkout, login, and the
