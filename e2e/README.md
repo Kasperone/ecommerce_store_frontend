@@ -136,9 +136,10 @@ Partially covered, worth knowing the edges of:
   (`a11y/address-focus-order.spec.ts`), for the new-category dialog
   (`a11y/category-focus-order.spec.ts`), for the new-collection dialog
   (`a11y/collection-focus-order.spec.ts`), for the new-product page
-  (`a11y/product-focus-order.spec.ts`), and for the product edit page
-  (`a11y/product-edit-focus-order.spec.ts`). The variant matrix and the
-  other admin routes still have no focus-sequence specs. **320px reflow**
+  (`a11y/product-focus-order.spec.ts`), for the product edit page
+  (`a11y/product-edit-focus-order.spec.ts`), and for the variant matrix
+  on that page (`a11y/product-variants-focus-order.spec.ts`). The other
+  admin routes still have no focus-sequence specs. **320px reflow**
   (WCAG 1.4.10) is covered by
   `a11y/reflow.spec.ts` on home, products, cart, checkout, login, and the
   customer account routes (overview, profile, orders, addresses, security,
