@@ -59,6 +59,11 @@ const error = ref<unknown>(null)
 
 const isEdit = computed(() => props.coupon !== null)
 const loading = computed(() => createCoupon.isLoading.value || updateCoupon.isLoading.value)
+
+// Reka's stepper is tabindex -1. The button's own tabindex wins, so Tab reaches
+// Increment, then Decrement. On create the four values are null, so neither
+// button is disabled.
+const stepperTab = { tabindex: 0 }
 const isPercent = computed(() => state.discount_type === 'percent')
 const isFreeShipping = computed(() => state.discount_type === 'free_shipping')
 
@@ -278,6 +283,8 @@ async function onSubmit() {
               v-model="state.value"
               :min="0"
               :step="isPercent ? 1 : 0.01"
+              :increment="stepperTab"
+              :decrement="stepperTab"
               class="w-full"
             />
           </UFormField>
@@ -308,6 +315,8 @@ async function onSubmit() {
               v-model="state.min_order_amount"
               :min="0"
               :step="0.01"
+              :increment="stepperTab"
+              :decrement="stepperTab"
               class="w-full"
             />
           </UFormField>
@@ -321,6 +330,8 @@ async function onSubmit() {
               v-model="state.max_uses"
               :min="1"
               :step="1"
+              :increment="stepperTab"
+              :decrement="stepperTab"
               class="w-full"
             />
           </UFormField>
@@ -334,6 +345,8 @@ async function onSubmit() {
               v-model="state.per_user_limit"
               :min="1"
               :step="1"
+              :increment="stepperTab"
+              :decrement="stepperTab"
               class="w-full"
             />
           </UFormField>

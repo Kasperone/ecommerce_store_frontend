@@ -56,6 +56,17 @@ const error = ref<unknown>(null)
 const isEdit = computed(() => props.banner !== null)
 const loading = computed(() => createBanner.isLoading.value || updateBanner.isLoading.value)
 
+// Reka's stepper is tabindex -1. The button's own tabindex wins, so Tab reaches
+// Increment then Decrement. At the floor (0) Reka also sets disabled, which
+// would drop Decrement from the order; keep the stop. The press handler still
+// no-ops at the minimum, and aria-disabled keeps the muted style.
+const stepperTab = { tabindex: 0 }
+const sortDecrementTab = computed(() => ({
+  'tabindex': 0,
+  'disabled': false,
+  'aria-disabled': typeof state.sort_order === 'number' && state.sort_order <= 0,
+}))
+
 const placementOptions = computed(() =>
   PLACEMENTS.map(p => ({ label: t(`admin.banners.placement.${p}`), value: p })),
 )
@@ -253,6 +264,8 @@ async function onSubmit() {
               v-model="state.sort_order"
               :min="0"
               :step="1"
+              :increment="stepperTab"
+              :decrement="sortDecrementTab"
               class="w-full"
             />
           </UFormField>
