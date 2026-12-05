@@ -193,11 +193,18 @@ function clearImage() {
       >
         {{ t('admin.cms.imagePicker.orPasteUrl') }}
       </label>
+      <!--
+        The parent UFormField label ("Image URL") also points at this input,
+        and it comes first in tree order. focusTrail reads aria-label, then
+        labels[0], so without an explicit name the stop would be "Image URL"
+        or the placeholder. The visible label is "Or paste a URL".
+      -->
       <UInput
         :id="`setting-${fieldId}`"
         :model-value="currentUrl"
         type="url"
         icon="i-lucide-image"
+        :aria-label="t('admin.cms.imagePicker.orPasteUrl')"
         :placeholder="t('admin.cms.controls.imageUrlPlaceholder')"
         class="w-full"
         @update:model-value="(v) => setUrl(String(v))"
