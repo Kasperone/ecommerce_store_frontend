@@ -31,7 +31,7 @@ cd ecommerce_store_backend
 DATABASE_URL=postgresql://postgres:postgres@localhost:5433/ecommerce_e2e \
   .venv/bin/alembic upgrade head
 
-# Install Chromium for Playwright (one-time)
+# Install Chromium and WebKit for Playwright (one-time)
 cd ../ecommerce_store_frontend
 npm run e2e:install
 ```
@@ -111,7 +111,7 @@ By *feature*, coverage is broad. What is missing is whole **kinds** of test —
 track this list. There is no feature matrix committed in this repo:
 
 - Click-the-link email flows (covered by backend integration tests)
-- **Cross-browser** — Chromium only, no WebKit/Firefox project
+- **Firefox** — no Firefox project. Desktop Safari (WebKit) runs the storefront `@smoke` set (seed, login, checkout happy path, collection page). Focus-order, reflow, and the WCAG sweep stay on Chromium.
 - **Mobile viewports** — `playwright.config.ts` has a `mobile` project on
   Pixel 7 (`grep: /@mobile/`). It is opt-in and thin, and it is not the 320px
   reflow sweep in `e2e/a11y/reflow.spec.ts`. Specs tagged `@mobile` today:

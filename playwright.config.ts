@@ -120,24 +120,19 @@ export default defineConfig({
       dependencies: ['gift-card-purchase'],
       use: { ...devices['Pixel 7'] },
     },
-    // A `webkit` project is deliberately NOT enabled yet, though the specs for
-    // it are already tagged @smoke. WebKit is the only non-Chromium engine
-    // available and would be the only thing to catch a Safari-only break
-    // (partially de-risking the deferred Apple Pay verification) — but it could
-    // not be verified on the machine this was written on: WebKit needs
-    // libicu74 / libxml2 / libflite1, which Arch does not provide under the
-    // names `playwright install-deps` expects, and there is no sudo.
-    //
-    // Enabling it is two changes, both trivial once someone can actually run it:
-    //   1. this block:
-    //        { name: 'webkit', testIgnore: /auth\.setup\.ts/,
-    //          grep: /@smoke/, use: { ...devices['Desktop Safari'] } }
-    //   2. `npx playwright install-deps chromium` -> `... chromium webkit`
-    //      in .github/workflows/test.yml.
-    //
-    // Shipping it unverified would mean discovering on main whether four specs
-    // pass in an engine nobody had run them in, so the tags land now and the
-    // project lands when it can be proven.
+    // Desktop Safari. `@smoke` opts a spec in, and `e2e/a11y` is ignored:
+    // focus-order and reflow reused that tag, and they stay on Chromium.
+    // What remains is the storefront smoke set — seed, login, checkout happy
+    // path, collection page. Same gift-card dependency as `mobile`, because
+    // the checkout smoke asserts a zero discount and a live automatic coupon
+    // would fail it.
+    {
+      name: 'webkit',
+      testIgnore: [/auth\.setup\.ts/, '**/a11y/**'],
+      grep: /@smoke/,
+      dependencies: ['gift-card-purchase'],
+      use: { ...devices['Desktop Safari'] },
+    },
     // The `setup` project (auth.setup.ts) is intentionally NOT a default
     // project: every current spec brings its own fresh context via
     // `test.use({ storageState: empty })`. Re-enable it (and add a chromium

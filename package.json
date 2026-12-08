@@ -13,7 +13,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "e2e": "playwright test",
-    "e2e:install": "playwright install chromium",
+    "e2e:install": "playwright install chromium webkit",
     "e2e:ui": "playwright test --ui",
     "typecheck": "nuxt typecheck",
     "typecheck:ci": "node scripts/typecheck-ratchet.mjs --strict",
