@@ -57,7 +57,6 @@ const granularityOptions = computed(() => [
         :items="granularityOptions"
         value-key="value"
         class="w-40"
-        :aria-label="t('admin.reports.filters.granularity')"
         @update:model-value="(v) => emit('update:granularity', v as Granularity)"
       />
     </UFormField>
