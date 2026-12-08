@@ -10,6 +10,8 @@
  * inline `<ErrorAlert>`.
  */
 
+import type { InputNumberProps } from '@nuxt/ui/components/InputNumber.vue'
+import type { ModalProps } from '@nuxt/ui/components/Modal.vue'
 import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { z } from 'zod'
@@ -80,7 +82,12 @@ const countryItems = computed(() => countryOptions(locale.value as SupportedLoca
 // order. Keep the stop. The press handler still no-ops at the minimum, and
 // aria-disabled keeps the muted style. The volumetric divisor creates empty,
 // so neither of its buttons is disabled.
-const stepperTab = { tabindex: 0 }
+// vue-tsc strips DOM attributes from the stepper prop type, so a tabindex-only
+// object is not assignable. The cast keeps tabindex on the button at runtime.
+const stepperTab = { tabindex: 0 } as unknown as NonNullable<InputNumberProps['increment']>
+const zoneDialogContent = {
+  'aria-labelledby': 'shipping-zone-dialog-title',
+} as unknown as NonNullable<ModalProps['content']>
 function floorDecrement(value: number | null | undefined, min: number) {
   return {
     'tabindex': 0,
@@ -173,7 +180,7 @@ async function onSubmit() {
 <template>
   <UModal
     v-model:open="openModel"
-    :content="{ 'aria-labelledby': 'shipping-zone-dialog-title' }"
+    :content="zoneDialogContent"
   >
     <template #content="{ close }">
       <UCard>
@@ -183,7 +190,9 @@ async function onSubmit() {
               id="shipping-zone-dialog-title"
               class="text-base font-semibold"
             >
-              {{ mode === 'edit' ? t('admin.shipping.zones.edit') : t('admin.shipping.zones.create') }}
+              {{ mode === 'edit'
+                ? t('admin.shipping.zones.edit')
+                : t('admin.shipping.zones.create') }}
             </h2>
             <UButton
               color="neutral"

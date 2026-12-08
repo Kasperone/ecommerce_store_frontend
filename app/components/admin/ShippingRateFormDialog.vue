@@ -21,6 +21,8 @@
  * the inline `<ErrorAlert>` surfaces the existing-combo message.
  */
 
+import type { InputNumberProps } from '@nuxt/ui/components/InputNumber.vue'
+import type { ModalProps } from '@nuxt/ui/components/Modal.vue'
 import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { z } from 'zod'
@@ -117,7 +119,12 @@ const methodOptions = computed(() => props.methods.map(m => ({ value: m.id, labe
 // it from the order. Keep the stop. The press handler still no-ops at the
 // minimum, and aria-disabled keeps the muted style. Free-above creates empty,
 // so neither of its buttons is disabled.
-const stepperTab = { tabindex: 0 }
+// vue-tsc strips DOM attributes from the stepper prop type, so a tabindex-only
+// object is not assignable. The cast keeps tabindex on the button at runtime.
+const stepperTab = { tabindex: 0 } as unknown as NonNullable<InputNumberProps['increment']>
+const rateDialogContent = {
+  'aria-labelledby': 'shipping-rate-dialog-title',
+} as unknown as NonNullable<ModalProps['content']>
 function floorDecrement(value: number | null | undefined, min: number) {
   return {
     'tabindex': 0,
@@ -294,7 +301,7 @@ async function onSubmit() {
 <template>
   <UModal
     v-model:open="openModel"
-    :content="{ 'aria-labelledby': 'shipping-rate-dialog-title' }"
+    :content="rateDialogContent"
   >
     <template #content="{ close }">
       <UCard>
@@ -304,7 +311,9 @@ async function onSubmit() {
               id="shipping-rate-dialog-title"
               class="text-base font-semibold"
             >
-              {{ mode === 'edit' ? t('admin.shipping.rates.edit') : t('admin.shipping.rates.create') }}
+              {{ mode === 'edit'
+                ? t('admin.shipping.rates.edit')
+                : t('admin.shipping.rates.create') }}
             </h2>
             <UButton
               color="neutral"

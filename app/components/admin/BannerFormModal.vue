@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { InputNumberProps } from '@nuxt/ui/components/InputNumber.vue'
 import { z } from 'zod'
 import type {
   BannerCreate,
@@ -60,7 +61,9 @@ const loading = computed(() => createBanner.isLoading.value || updateBanner.isLo
 // Increment then Decrement. At the floor (0) Reka also sets disabled, which
 // would drop Decrement from the order; keep the stop. The press handler still
 // no-ops at the minimum, and aria-disabled keeps the muted style.
-const stepperTab = { tabindex: 0 }
+// vue-tsc strips DOM attributes from the stepper prop type, so a tabindex-only
+// object is not assignable. The cast keeps tabindex on the button at runtime.
+const stepperTab = { tabindex: 0 } as unknown as NonNullable<InputNumberProps['increment']>
 const sortDecrementTab = computed(() => ({
   'tabindex': 0,
   'disabled': false,

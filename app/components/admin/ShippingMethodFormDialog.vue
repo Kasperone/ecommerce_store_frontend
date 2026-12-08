@@ -7,6 +7,8 @@
  * name/code 400s on the wire; the inline `<ErrorAlert>` surfaces it.
  */
 
+import type { InputNumberProps } from '@nuxt/ui/components/InputNumber.vue'
+import type { ModalProps } from '@nuxt/ui/components/Modal.vue'
 import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { z } from 'zod'
@@ -36,7 +38,12 @@ const loading = computed(() => create.isLoading.value || update.isLoading.value)
 // Decrement is at the floor: Reka would set disabled and drop it from the
 // order. Keep the stop. The press handler still no-ops at the minimum, and
 // aria-disabled keeps the muted style.
-const stepperTab = { tabindex: 0 }
+// vue-tsc strips DOM attributes from the stepper prop type, so a tabindex-only
+// object is not assignable. The cast keeps tabindex on the button at runtime.
+const stepperTab = { tabindex: 0 } as unknown as NonNullable<InputNumberProps['increment']>
+const methodDialogContent = {
+  'aria-labelledby': 'shipping-method-dialog-title',
+} as unknown as NonNullable<ModalProps['content']>
 function floorDecrement(value: number | null | undefined, min: number) {
   return {
     'tabindex': 0,
@@ -141,7 +148,7 @@ async function onSubmit() {
 <template>
   <UModal
     v-model:open="openModel"
-    :content="{ 'aria-labelledby': 'shipping-method-dialog-title' }"
+    :content="methodDialogContent"
   >
     <template #content="{ close }">
       <UCard>
@@ -151,7 +158,9 @@ async function onSubmit() {
               id="shipping-method-dialog-title"
               class="text-base font-semibold"
             >
-              {{ mode === 'edit' ? t('admin.shipping.methods.edit') : t('admin.shipping.methods.create') }}
+              {{ mode === 'edit'
+                ? t('admin.shipping.methods.edit')
+                : t('admin.shipping.methods.create') }}
             </h2>
             <UButton
               color="neutral"

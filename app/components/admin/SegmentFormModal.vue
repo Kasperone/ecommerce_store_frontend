@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { InputNumberProps } from '@nuxt/ui/components/InputNumber.vue'
 import { z } from 'zod'
 import { watchDebounced } from '@vueuse/core'
 import type {
@@ -96,7 +97,9 @@ const loading = computed(() => createSegment.isLoading.value || updateSegment.is
 // null, so neither button is disabled. At the floor Reka also sets disabled,
 // which would drop Decrement; keep the stop. The press handler still no-ops
 // at the minimum, and aria-disabled keeps the muted style.
-const stepperTab = { tabindex: 0 }
+// vue-tsc strips DOM attributes from the stepper prop type, so a tabindex-only
+// object is not assignable. The cast keeps tabindex on the button at runtime.
+const stepperTab = { tabindex: 0 } as unknown as NonNullable<InputNumberProps['increment']>
 function floorDecrement(value: number | null | undefined, min: number) {
   return {
     'tabindex': 0,
