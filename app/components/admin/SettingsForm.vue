@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { z } from 'zod'
 import type { FormError, FormSubmitEvent } from '@nuxt/ui'
+import type { InputNumberProps } from '@nuxt/ui/components/InputNumber.vue'
 import type { StoreConfig, StoreConfigUpdate } from '~/composables/queries/useSettingsQueries'
 import type { ValidatedFormInstance } from '~/composables/useValidatedForm'
 
@@ -18,6 +19,28 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const toast = useToast()
+
+// Reka's stepper is tabindex -1. The button's own tabindex wins, so Tab
+// reaches the input, then Increment, then Decrement. At a min or max Reka
+// also sets disabled, which would drop that button. Keep the stop. The press
+// handler still no-ops at the bound, and aria-disabled keeps the muted style.
+// A null value disables neither side. vue-tsc strips DOM attributes from the
+// stepper prop type, so a tabindex-only object is not assignable.
+const stepperTab = { tabindex: 0 } as unknown as NonNullable<InputNumberProps['increment']>
+function floorDecrement(value: number | null | undefined, min: number) {
+  return {
+    'tabindex': 0,
+    'disabled': false,
+    'aria-disabled': typeof value === 'number' && value <= min,
+  }
+}
+function ceilingIncrement(value: number | null | undefined, max: number) {
+  return {
+    'tabindex': 0,
+    'disabled': false,
+    'aria-disabled': typeof value === 'number' && value >= max,
+  }
+}
 
 interface FormState {
   store_name: string
@@ -618,6 +641,8 @@ function onSubmit(_event: FormSubmitEvent<FormState>) {
           :max="100"
           :step="0.5"
           :disabled="loading"
+          :increment="ceilingIncrement(state.invoice_vat_rate, 100)"
+          :decrement="floorDecrement(state.invoice_vat_rate, 0)"
           class="w-full"
         />
       </UFormField>
@@ -645,6 +670,8 @@ function onSubmit(_event: FormSubmitEvent<FormState>) {
           :min="0"
           :step="1"
           :disabled="loading"
+          :increment="stepperTab"
+          :decrement="floorDecrement(state.returns_window_days, 0)"
           class="w-full"
           data-testid="settings-returns-window"
         />
@@ -673,6 +700,8 @@ function onSubmit(_event: FormSubmitEvent<FormState>) {
           :step="1"
           :placeholder="t('admin.settings.fields.lowStockDefaultThresholdPlaceholder')"
           :disabled="loading"
+          :increment="stepperTab"
+          :decrement="floorDecrement(state.low_stock_default_threshold, 0)"
           class="w-full"
           data-testid="settings-low-stock-threshold"
         />
@@ -713,6 +742,8 @@ function onSubmit(_event: FormSubmitEvent<FormState>) {
           :max="720"
           :step="1"
           :disabled="loading"
+          :increment="ceilingIncrement(state.abandoned_cart_threshold_hours, 720)"
+          :decrement="floorDecrement(state.abandoned_cart_threshold_hours, 1)"
           class="w-full"
           data-testid="settings-abandoned-cart-threshold"
         />
@@ -777,6 +808,8 @@ function onSubmit(_event: FormSubmitEvent<FormState>) {
             :step="0.01"
             :format-options="{ minimumFractionDigits: 0, maximumFractionDigits: 6 }"
             :disabled="loading"
+            :increment="stepperTab"
+            :decrement="floorDecrement(state.fx_rates[c.code], 0)"
             :placeholder="t('admin.settings.fields.fxRatePlaceholder')"
             class="w-full"
             :data-testid="`settings-fx-rate-${c.code}`"
