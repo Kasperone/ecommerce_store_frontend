@@ -116,53 +116,53 @@ test.describe('Publish-page dialog focus order', () => {
   test('opening Publish page traps focus, and Cancel restores Publish @smoke', async ({ page }) => {
     const opened = await openPromoStripDraft(page)
     try {
-    const main = page.getByRole('main')
-    const opener = main.getByRole('button', { name: 'Publish', exact: true })
-    await expect(opener).toBeVisible({ timeout: 60_000 })
-    await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {})
+      const main = page.getByRole('main')
+      const opener = main.getByRole('button', { name: 'Publish', exact: true })
+      await expect(opener).toBeVisible({ timeout: 60_000 })
+      await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {})
 
-    const dialog = page.getByRole('dialog', { name: DIALOG_TITLE })
-    await expect(async () => {
-      await opener.click({ timeout: 5_000 })
-      await expect(dialog).toBeVisible({ timeout: 2_000 })
-    }).toPass({ timeout: 30_000 })
+      const dialog = page.getByRole('dialog', { name: DIALOG_TITLE })
+      await expect(async () => {
+        await opener.click({ timeout: 5_000 })
+        await expect(dialog).toBeVisible({ timeout: 2_000 })
+      }).toPass({ timeout: 30_000 })
 
-    const labelField = dialog.getByRole('textbox', { name: 'Version label', exact: true })
-    await expect(labelField).toBeVisible({ timeout: 15_000 })
-    await expect(labelField).toHaveValue('', { timeout: 5_000 })
+      const labelField = dialog.getByRole('textbox', { name: 'Version label', exact: true })
+      await expect(labelField).toBeVisible({ timeout: 15_000 })
+      await expect(labelField).toHaveValue('', { timeout: 5_000 })
 
-    await expect.poll(() => focusInsideDialog(page), {
-      timeout: 15_000,
-      message: 'opening Publish page should move focus into the dialog',
-    }).toBe(true)
-    await page.keyboard.press('Shift+Tab')
-    expect(await focusInsideDialog(page), `Shift+Tab left the dialog (${await describeFocus(page)})`).toBe(true)
-    for (let step = 0; step < FORM_TAB_STEPS; step++) {
-      await page.keyboard.press('Tab')
-      expect(await focusInsideDialog(page), `Tab ${step + 1} left the dialog (${await describeFocus(page)})`).toBe(true)
-    }
+      await expect.poll(() => focusInsideDialog(page), {
+        timeout: 15_000,
+        message: 'opening Publish page should move focus into the dialog',
+      }).toBe(true)
+      await page.keyboard.press('Shift+Tab')
+      expect(await focusInsideDialog(page), `Shift+Tab left the dialog (${await describeFocus(page)})`).toBe(true)
+      for (let step = 0; step < FORM_TAB_STEPS; step++) {
+        await page.keyboard.press('Tab')
+        expect(await focusInsideDialog(page), `Tab ${step + 1} left the dialog (${await describeFocus(page)})`).toBe(true)
+      }
 
-    const button = (name: string) => (stop: FocusStop) => stop.role === 'button' && stop.name === name
-    const text = (name: string) => (stop: FocusStop) => stop.role === 'textbox' && stop.name === name
-    const expected: ExpectedStop[] = [
-      { label: 'Close', ok: button('Close') },
-      { label: 'Version label', ok: text('Version label') },
-      { label: 'Cancel', ok: button('Cancel') },
-      { label: 'Publish', ok: button('Publish') },
-    ]
+      const button = (name: string) => (stop: FocusStop) => stop.role === 'button' && stop.name === name
+      const text = (name: string) => (stop: FocusStop) => stop.role === 'textbox' && stop.name === name
+      const expected: ExpectedStop[] = [
+        { label: 'Close', ok: button('Close') },
+        { label: 'Version label', ok: text('Version label') },
+        { label: 'Cancel', ok: button('Cancel') },
+        { label: 'Publish', ok: button('Publish') },
+      ]
 
-    await trailFrom(page, () => dialog.getByRole('button', { name: 'Close', exact: true }).focus(), (trail) => {
-      const cycle = cycleFrom(collapseConsecutive(trail), button('Close'))
-      expectCycle(cycle, expected)
-      expect(
-        cycle.filter(stop => stop.name === 'Optional. A short note to identify this version later.'),
-        'hint must stay out of the trail',
-      ).toEqual([])
-    })
+      await trailFrom(page, () => dialog.getByRole('button', { name: 'Close', exact: true }).focus(), (trail) => {
+        const cycle = cycleFrom(collapseConsecutive(trail), button('Close'))
+        expectCycle(cycle, expected)
+        expect(
+          cycle.filter(stop => stop.name === 'Optional. A short note to identify this version later.'),
+          'hint must stay out of the trail',
+        ).toEqual([])
+      })
 
-    await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
-    await expect(dialog).toBeHidden({ timeout: 5_000 })
-    await expect(opener).toBeFocused({ timeout: 5_000 })
+      await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
+      await expect(dialog).toBeHidden({ timeout: 5_000 })
+      await expect(opener).toBeFocused({ timeout: 5_000 })
     }
     finally {
       await opened.api.deletePage(opened.token, opened.pageId)
