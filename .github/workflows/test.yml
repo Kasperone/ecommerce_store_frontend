@@ -547,9 +547,10 @@ jobs:
           ls "$HOME/.cache/ms-playwright"
 
       # OS libs the browsers need (apt only — no browser download, so it can't hang).
-      # WebKit is the Desktop Safari project. The image copy above already
-      # includes its build; these packages are what `playwright install-deps`
-      # names for it (libevent, gstreamer, libavif, and the rest).
+      # `install-deps` follows the runner's Ubuntu. ubuntu-latest is 26.04, so
+      # this installs libicu78 and libxml2.so.16. The image copy above is the
+      # Ubuntu 24.04 WebKit, which wants libicu74 and libxml2.so.2. The step
+      # after the cache save replaces that build when it cannot load.
       - name: Install Playwright system deps
         run: npx playwright install-deps chromium webkit
 
@@ -559,6 +560,40 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-playwright-mcr-${{ steps.pw.outputs.version }}
+
+      # Kept out of the cache save above. That cache is the Ubuntu 24.04 image
+      # copy, shared by the key `runner.os` (just "Linux"). Writing the 26.04
+      # WebKit back into it would break a 24.04 runner that restored the same key.
+      - name: Use the host WebKit build when the image build cannot load
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          bins=( "$HOME"/.cache/ms-playwright/webkit-*/minibrowser-gtk/bin/MiniBrowser )
+          if [ "${#bins[@]}" -eq 0 ]; then
+            echo "No WebKit MiniBrowser under ~/.cache/ms-playwright"
+            exit 1
+          fi
+          binary="${bins[0]}"
+          if ldd "$binary" | grep -qE 'libicu(data|i18n|uc)\.so\.74 => not found|libxml2\.so\.2 => not found'; then
+            echo "Cached WebKit does not load on this host:"
+            ldd "$binary" | grep 'not found' || true
+            echo "Installing the WebKit build for this Ubuntu."
+            rm -rf "$HOME"/.cache/ms-playwright/webkit-*
+            npx playwright install webkit
+            bins=( "$HOME"/.cache/ms-playwright/webkit-*/minibrowser-gtk/bin/MiniBrowser )
+            if [ "${#bins[@]}" -eq 0 ]; then
+              echo "playwright install webkit left no MiniBrowser"
+              exit 1
+            fi
+            if ldd "${bins[0]}" | grep -qE 'libicu(data|i18n|uc)\.so\.[0-9]+ => not found|libxml2\.so\.[0-9]+ => not found'; then
+              echo "Host WebKit build still cannot load:"
+              ldd "${bins[0]}" | grep 'not found' || true
+              exit 1
+            fi
+          else
+            echo "Cached WebKit loads on this host: $binary"
+          fi
 
       - name: Run Playwright
         env:
