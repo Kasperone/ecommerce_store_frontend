@@ -14,7 +14,7 @@ test.use({ storageState: { cookies: [], origins: [] } })
 test.setTimeout(120_000)
 
 test.describe('Reorder', () => {
-  test('"Buy again" re-adds a past order\'s items to the cart at current prices', async ({ page }) => {
+  test('"Buy again" re-adds a past order\'s items to the cart at current prices', { tag: ['@mobile'] }, async ({ page }) => {
     const api = await ApiClient.create()
     const runId = Date.now()
     const user = randomEphemeralUser()

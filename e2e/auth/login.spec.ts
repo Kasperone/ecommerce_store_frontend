@@ -22,7 +22,7 @@ test('login happy path → redirects to /account and shows welcome toast', { tag
   ).toBeVisible()
 })
 
-test('login while account is locked → stays on /login with error', async ({ page }) => {
+test('login while account is locked → stays on /login with error', { tag: ['@mobile'] }, async ({ page }) => {
   // Behavior-only assertion: backend's 401 is intentionally generic (audit
   // says don't expose lockout state in the response). The test verifies the
   // *correct* password also fails when the user is locked, proving the

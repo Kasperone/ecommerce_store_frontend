@@ -40,7 +40,7 @@ const BUYER_VAT_ID = 'DE811234567'
 
 test.use({ storageState: { cookies: [], origins: [] } })
 
-test('EU B2B member with a VIES-confirmed VAT-ID checks out to Germany: VAT stripped, reverse charge applied', async ({ page }) => {
+test('EU B2B member with a VIES-confirmed VAT-ID checks out to Germany: VAT stripped, reverse charge applied', { tag: ['@mobile'] }, async ({ page }) => {
   // Heavy multi-route flow — budget like the other money-path specs.
   test.slow()
 

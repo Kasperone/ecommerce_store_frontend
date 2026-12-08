@@ -28,7 +28,7 @@ const INVALID_NIP = '5260250275'
 test.use({ storageState: { cookies: [], origins: [] } })
 
 test.describe('PL money path', () => {
-  test('PLN + faktura/NIP + cash-on-delivery → order persisted', async ({ page }) => {
+  test('PLN + faktura/NIP + cash-on-delivery → order persisted', { tag: ['@mobile'] }, async ({ page }) => {
     // Heavy multi-route flow — /pl/{products,cart,checkout,checkout/success}
     // each cold-compile on the dev server; give it the generous budget the e2e
     // README calls for on the heaviest specs.
@@ -137,7 +137,7 @@ test.describe('PL money path', () => {
     }
   })
 
-  test('PDP shows OMNIBUS lowest-30d line in PL when the price dropped', async ({ page }) => {
+  test('PDP shows OMNIBUS lowest-30d line in PL when the price dropped', { tag: ['@mobile'] }, async ({ page }) => {
     test.slow()
     const api = await ApiClient.create()
     const runId = Date.now()

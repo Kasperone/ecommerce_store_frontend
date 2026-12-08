@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test.use({ storageState: { cookies: [], origins: [] } })
 
-test('password recovery → submits and shows success card', async ({ page }) => {
+test('password recovery → submits and shows success card', { tag: ['@mobile'] }, async ({ page }) => {
   // Backend always returns 200 to /auth/password-reset/request for
   // enumeration prevention, so a non-existent email exercises the same
   // happy-path UI as a real one — no need to register a user first.

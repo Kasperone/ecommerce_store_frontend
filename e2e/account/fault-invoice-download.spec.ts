@@ -21,7 +21,7 @@ test.use({ storageState: { cookies: [], origins: [] } })
 test.setTimeout(180_000)
 
 test.describe('Invoice download fault injection', () => {
-  test('invoice 500: error toast, no file; the same click downloads once the endpoint recovers', async ({ page }) => {
+  test('invoice 500: error toast, no file; the same click downloads once the endpoint recovers', { tag: ['@mobile'] }, async ({ page }) => {
     const api = await ApiClient.create()
     const runId = Date.now()
     const user = randomEphemeralUser()

@@ -29,7 +29,7 @@ import { KNOWN_ADMIN, randomEphemeralUser } from '../fixtures/testUser'
 test.use({ storageState: { cookies: [], origins: [] } })
 
 test.describe('Abandoned-cart recovery', () => {
-  test('synced cart → recovery link restores it logged-out → guest completes checkout', async ({ page, browser, baseURL }) => {
+  test('synced cart → recovery link restores it logged-out → guest completes checkout', { tag: ['@mobile'] }, async ({ page, browser, baseURL }) => {
     // Heavy multi-route flow across two browser contexts — budget like the
     // other money-path specs (dev-server cold compiles).
     test.slow()
@@ -157,7 +157,7 @@ test.describe('Abandoned-cart recovery', () => {
     }
   })
 
-  test('invalid token renders the cart_not_found error state', async ({ page }) => {
+  test('invalid token renders the cart_not_found error state', { tag: ['@mobile'] }, async ({ page }) => {
     // Unknown token → 404 `cart_not_found` (machine code on the wire) → the
     // `cart.recover.invalid` copy in the page's error state. No fixtures.
     await page.goto(`/cart/recover/e2e-invalid-token-${Date.now()}`)

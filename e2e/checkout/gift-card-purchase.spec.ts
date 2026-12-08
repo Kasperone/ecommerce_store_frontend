@@ -31,6 +31,9 @@ test.use({ storageState: { cookies: [], origins: [] } })
 restoreStoreConfigAfterAll(['gift_cards_enabled'])
 
 test.describe('Gift-card purchase money path', () => {
+  // Not @mobile: this flips the shared gift_cards_enabled flag, which is why
+  // the file has its own project. The mobile project greps @mobile and does
+  // not ignore this file, so the tag would toggle checkout for the other specs.
   test('buy an all-gift-card cart (no shipping) → pay → card issued → redeem', async ({ page }) => {
     // Heavy multi-route flow — budget like the other money-path specs.
     test.slow()

@@ -59,7 +59,7 @@ async function submitLogin(page: Page, email: string, password: string): Promise
 }
 
 test.describe('Email-token completion', () => {
-  test('verification link unlocks a registered account, and cannot be replayed', async ({ page }) => {
+  test('verification link unlocks a registered account, and cannot be replayed', { tag: ['@mobile'] }, async ({ page }) => {
     const api = await ApiClient.create()
     const user = randomEphemeralUser()
 
@@ -110,7 +110,7 @@ test.describe('Email-token completion', () => {
   // AuthForm's internal object while Zod validated the page's. Fixed in
   // `app/pages/password-reset/[token].vue`; this test is the regression guard,
   // so it must fail if that `:state` ever comes back.
-  test('reset link rotates the password: new one works, old one is dead', async ({ page }) => {
+  test('reset link rotates the password: new one works, old one is dead', { tag: ['@mobile'] }, async ({ page }) => {
     const api = await ApiClient.create()
     const user = randomEphemeralUser()
     const newPassword = 'RotatedPass!2'

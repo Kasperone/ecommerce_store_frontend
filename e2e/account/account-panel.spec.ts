@@ -77,7 +77,7 @@ test.describe('Account panel', () => {
     }
   })
 
-  test('address CRUD enforces a single default shipping address', async ({ page }) => {
+  test('address CRUD enforces a single default shipping address', { tag: ['@mobile'] }, async ({ page }) => {
     const api = await ApiClient.create()
     const user = randomEphemeralUser()
     try {
