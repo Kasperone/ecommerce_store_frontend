@@ -107,6 +107,16 @@ function toggleCapability(cap: string, checked: boolean) {
   state.capabilities = [...set]
 }
 
+function onCapabilityClick(event: MouseEvent) {
+  if (!capabilitiesDisabled.value) return
+  event.preventDefault()
+}
+
+function onCapabilityChange(cap: string, event: Event) {
+  if (capabilitiesDisabled.value) return
+  toggleCapability(cap, (event.target as HTMLInputElement).checked)
+}
+
 async function onSubmit() {
   if (!props.member) return
   error.value = null
@@ -197,15 +207,31 @@ async function onSubmit() {
             name="capabilities"
           >
             <div class="space-y-2">
-              <UCheckbox
+              <div
                 v-for="opt in writeCapabilityOptions"
                 :key="opt.value"
-                :model-value="state.is_owner || state.capabilities.includes(opt.value)"
-                :disabled="capabilitiesDisabled"
-                :label="opt.label"
-                :description="opt.hint"
-                @update:model-value="(v) => toggleCapability(opt.value, v === true)"
-              />
+                class="flex items-start gap-2"
+              >
+                <input
+                  :id="`staff-cap-${opt.value}`"
+                  type="checkbox"
+                  :checked="state.is_owner || state.capabilities.includes(opt.value)"
+                  :disabled="false"
+                  :aria-disabled="capabilitiesDisabled"
+                  class="mt-0.5 size-4 cursor-pointer rounded border accent-primary"
+                  @click="onCapabilityClick"
+                  @change="onCapabilityChange(opt.value, $event)"
+                >
+                <div>
+                  <label
+                    :for="`staff-cap-${opt.value}`"
+                    class="cursor-pointer select-none text-sm"
+                  >{{ opt.label }}</label>
+                  <p class="text-xs text-muted">
+                    {{ opt.hint }}
+                  </p>
+                </div>
+              </div>
             </div>
           </UFormField>
 
@@ -217,15 +243,31 @@ async function onSubmit() {
             name="read_capabilities"
           >
             <div class="space-y-2">
-              <UCheckbox
+              <div
                 v-for="opt in readCapabilityOptions"
                 :key="opt.value"
-                :model-value="state.is_owner || state.capabilities.includes(opt.value)"
-                :disabled="capabilitiesDisabled"
-                :label="opt.label"
-                :description="opt.hint"
-                @update:model-value="(v) => toggleCapability(opt.value, v === true)"
-              />
+                class="flex items-start gap-2"
+              >
+                <input
+                  :id="`staff-cap-${opt.value}`"
+                  type="checkbox"
+                  :checked="state.is_owner || state.capabilities.includes(opt.value)"
+                  :disabled="false"
+                  :aria-disabled="capabilitiesDisabled"
+                  class="mt-0.5 size-4 cursor-pointer rounded border accent-primary"
+                  @click="onCapabilityClick"
+                  @change="onCapabilityChange(opt.value, $event)"
+                >
+                <div>
+                  <label
+                    :for="`staff-cap-${opt.value}`"
+                    class="cursor-pointer select-none text-sm"
+                  >{{ opt.label }}</label>
+                  <p class="text-xs text-muted">
+                    {{ opt.hint }}
+                  </p>
+                </div>
+              </div>
             </div>
           </UFormField>
         </template>

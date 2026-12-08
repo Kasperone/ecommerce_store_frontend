@@ -14,6 +14,7 @@
  * deep-linkable. Data goes through Pinia Colada (`useTranslationQueries`).
  */
 
+import type { ModalProps } from '@nuxt/ui/components/Modal.vue'
 import { computed, ref, watch } from 'vue'
 import { refDebounced } from '@vueuse/core'
 import { z } from 'zod'
@@ -132,6 +133,13 @@ const columns = computed<TableColumn<TranslationResourceRow>[]>(() => [
 // ---------------------------------------------------------------------------
 
 const editing = ref<TranslationResourceRow | null>(null)
+
+// #content replaces the modal chrome, so the dialog has no name and no Close
+// until these are set. The heading already exists; do not add a second title.
+// aria-labelledby is not on the content prop type.
+const translationDialogContent = {
+  'aria-labelledby': 'translation-edit-title',
+} as unknown as NonNullable<ModalProps['content']>
 const draft = ref<Record<string, string>>({})
 
 function openEdit(row: TranslationResourceRow) {
@@ -267,20 +275,35 @@ async function save() {
 
       <UModal
         :open="!!editing"
+        :content="translationDialogContent"
         @update:open="(v) => { if (!v) editing = null }"
       >
-        <template #content>
+        <template #content="{ close }">
           <UCard>
             <template #header>
-              <h2 class="text-base font-semibold">
-                {{ t('admin.translations.editTitle') }}
-              </h2>
-              <p
-                v-if="editing"
-                class="mt-0.5 text-sm text-muted"
-              >
-                {{ editing.label }}
-              </p>
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <h2
+                    id="translation-edit-title"
+                    class="text-base font-semibold"
+                  >
+                    {{ t('admin.translations.editTitle') }}
+                  </h2>
+                  <p
+                    v-if="editing"
+                    class="mt-0.5 text-sm text-muted"
+                  >
+                    {{ editing.label }}
+                  </p>
+                </div>
+                <UButton
+                  color="neutral"
+                  variant="ghost"
+                  icon="i-lucide-x"
+                  :aria-label="t('actions.close')"
+                  @click="close()"
+                />
+              </div>
             </template>
 
             <div
@@ -317,6 +340,7 @@ async function save() {
                 <UTextarea
                   v-if="field.multiline"
                   v-model="draft[field.key]"
+                  :aria-label="t(field.label_key)"
                   :rows="3"
                   :maxlength="field.max_len ?? undefined"
                   class="w-full"
@@ -324,6 +348,7 @@ async function save() {
                 <UInput
                   v-else
                   v-model="draft[field.key]"
+                  :aria-label="t(field.label_key)"
                   :maxlength="field.max_len ?? undefined"
                   class="w-full"
                 />
