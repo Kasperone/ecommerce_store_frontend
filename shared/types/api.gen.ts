@@ -10989,6 +10989,12 @@ export interface components {
             in_stock: boolean;
             /** Option Value Ids */
             option_value_ids?: number[];
+            /** B2B Price Usd */
+            b2b_price_usd?: number | null;
+            /** B2B Price Pln */
+            b2b_price_pln?: number | null;
+            /** B2B Price Eur */
+            b2b_price_eur?: number | null;
         };
         /**
          * ProductVariantResponse
