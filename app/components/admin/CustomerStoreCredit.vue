@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { InputNumberProps } from '@nuxt/ui/components/InputNumber.vue'
 import type { ProblemDetails } from '#shared/utils/problemDetails'
 import { parseProblem } from '#shared/utils/problemDetails'
 import { adjustErrorKey } from '#shared/utils/giftCard'
@@ -29,6 +30,10 @@ const adjustMutation = useAdjustCustomerStoreCredit()
 
 const CREDIT_CURRENCIES: StoreCreditAdjustRequest['currency'][] = ['USD', 'PLN', 'EUR']
 
+// Reka's stepper is tabindex -1. Amount starts null and has no min or max,
+// so neither button is disabled. A bare { tabindex: 0 } fails vue-tsc.
+const stepperTab = { tabindex: 0 } as unknown as NonNullable<InputNumberProps['increment']>
+
 const amount = ref<number | null>(null)
 const currency = ref<StoreCreditAdjustRequest['currency']>('USD')
 const note = ref('')
@@ -54,11 +59,8 @@ function formatDate(iso: string) {
 }
 
 async function onAdjust() {
+  if (adjustMutation.isLoading.value || !amount.value) return
   formError.value = null
-  if (!amount.value) {
-    formError.value = { title: t('admin.customers.storeCredit.errors.amountNonZero') }
-    return
-  }
   try {
     await adjustMutation.mutateAsync({
       customerId: props.customerId,
@@ -157,6 +159,8 @@ async function onAdjust() {
             <UInputNumber
               v-model="amount"
               :step="0.01"
+              :increment="stepperTab"
+              :decrement="stepperTab"
               class="w-36"
               :disabled="adjustMutation.isLoading.value"
               data-testid="store-credit-adjust-amount"
@@ -187,7 +191,8 @@ async function onAdjust() {
             icon="i-lucide-scale"
             :label="$t('admin.customers.storeCredit.adjust.submit')"
             :loading="adjustMutation.isLoading.value"
-            :disabled="!amount"
+            :disabled="false"
+            :aria-disabled="adjustMutation.isLoading.value || !amount"
             data-testid="store-credit-adjust-submit"
             @click="onAdjust"
           />
