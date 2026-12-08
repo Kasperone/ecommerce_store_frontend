@@ -144,9 +144,15 @@ Partially covered, worth knowing the edges of:
   new-price-list dialog (`a11y/price-list-focus-order.spec.ts`), for the
   new-payment-term dialog (`a11y/payment-term-focus-order.spec.ts`), for the
   new-coupon dialog (`a11y/coupon-focus-order.spec.ts`), for the new-banner
-  dialog (`a11y/banner-focus-order.spec.ts`), and for the new-campaign dialog
-  (`a11y/campaign-focus-order.spec.ts`). The other admin routes still have no
-  focus-sequence specs. **320px reflow**
+  dialog (`a11y/banner-focus-order.spec.ts`), for the new-campaign dialog
+  (`a11y/campaign-focus-order.spec.ts`), for the new-company dialog
+  (`a11y/company-focus-order.spec.ts`), for the new-segment dialog
+  (`a11y/segment-focus-order.spec.ts`), for the add-tax-rate dialog
+  (`a11y/tax-rate-focus-order.spec.ts`), for the new-shipping-zone dialog
+  (`a11y/shipping-zone-focus-order.spec.ts`), for the new-shipping-method
+  dialog (`a11y/shipping-method-focus-order.spec.ts`), and for the
+  new-shipping-rate dialog (`a11y/shipping-rate-focus-order.spec.ts`). The
+  other admin routes still have no focus-sequence specs. **320px reflow**
   (WCAG 1.4.10) is covered by
   `a11y/reflow.spec.ts` on home, products, cart, checkout, login, and the
   customer account routes (overview, profile, orders, addresses, security,

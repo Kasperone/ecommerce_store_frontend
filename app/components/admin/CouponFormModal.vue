@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { InputNumberProps } from '@nuxt/ui/components/InputNumber.vue'
 import { z } from 'zod'
 import type {
   CouponCreate,
@@ -63,7 +64,9 @@ const loading = computed(() => createCoupon.isLoading.value || updateCoupon.isLo
 // Reka's stepper is tabindex -1. The button's own tabindex wins, so Tab reaches
 // Increment, then Decrement. On create the four values are null, so neither
 // button is disabled.
-const stepperTab = { tabindex: 0 }
+// vue-tsc strips DOM attributes from the stepper prop type, so a tabindex-only
+// object is not assignable. The cast keeps tabindex on the button at runtime.
+const stepperTab = { tabindex: 0 } as unknown as NonNullable<InputNumberProps['increment']>
 const isPercent = computed(() => state.discount_type === 'percent')
 const isFreeShipping = computed(() => state.discount_type === 'free_shipping')
 

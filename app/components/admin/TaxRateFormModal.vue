@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { InputNumberProps } from '@nuxt/ui/components/InputNumber.vue'
 import { z } from 'zod'
 import type {
   TaxRateCreate,
@@ -42,6 +43,22 @@ const error = ref<unknown>(null)
 
 const isEdit = computed(() => props.rate !== null)
 const loading = computed(() => createRate.isLoading.value || updateRate.isLoading.value)
+
+// Reka's stepper is tabindex -1. The button's own tabindex wins, so Tab reaches
+// the input, then Increment, then Decrement. Create sits at 23, above the
+// floor, so neither button is disabled. At the floor Reka also sets disabled,
+// which would drop Decrement; keep the stop. The press handler still no-ops
+// at the minimum, and aria-disabled keeps the muted style.
+// vue-tsc strips DOM attributes from the stepper prop type, so a tabindex-only
+// object is not assignable. The cast keeps tabindex on the button at runtime.
+const stepperTab = { tabindex: 0 } as unknown as NonNullable<InputNumberProps['increment']>
+function floorDecrement(value: number | null | undefined, min: number) {
+  return {
+    'tabindex': 0,
+    'disabled': false,
+    'aria-disabled': typeof value === 'number' && value <= min,
+  }
+}
 
 const schema = computed(() =>
   z.object({
@@ -143,6 +160,8 @@ async function onSubmit() {
             :min="0"
             :max="100"
             :step="0.01"
+            :increment="stepperTab"
+            :decrement="floorDecrement(state.rate_pct, 0)"
             class="w-full sm:w-40"
             data-testid="tax-rate-pct"
           />

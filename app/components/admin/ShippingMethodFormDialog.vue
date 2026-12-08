@@ -7,6 +7,8 @@
  * name/code 400s on the wire; the inline `<ErrorAlert>` surfaces it.
  */
 
+import type { InputNumberProps } from '@nuxt/ui/components/InputNumber.vue'
+import type { ModalProps } from '@nuxt/ui/components/Modal.vue'
 import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { z } from 'zod'
@@ -30,6 +32,25 @@ const update = useUpdateShippingMethod()
 
 const mode = computed<'create' | 'edit'>(() => (props.method ? 'edit' : 'create'))
 const loading = computed(() => create.isLoading.value || update.isLoading.value)
+
+// Reka's stepper is tabindex -1. The button's own tabindex wins, so Tab reaches
+// the input, then Increment, then Decrement. Sort order creates at 0, so
+// Decrement is at the floor: Reka would set disabled and drop it from the
+// order. Keep the stop. The press handler still no-ops at the minimum, and
+// aria-disabled keeps the muted style.
+// vue-tsc strips DOM attributes from the stepper prop type, so a tabindex-only
+// object is not assignable. The cast keeps tabindex on the button at runtime.
+const stepperTab = { tabindex: 0 } as unknown as NonNullable<InputNumberProps['increment']>
+const methodDialogContent = {
+  'aria-labelledby': 'shipping-method-dialog-title',
+} as unknown as NonNullable<ModalProps['content']>
+function floorDecrement(value: number | null | undefined, min: number) {
+  return {
+    'tabindex': 0,
+    'disabled': false,
+    'aria-disabled': typeof value === 'number' && value <= min,
+  }
+}
 
 const state = reactive({
   name: '',
@@ -125,13 +146,30 @@ async function onSubmit() {
 </script>
 
 <template>
-  <UModal v-model:open="openModel">
-    <template #content>
+  <UModal
+    v-model:open="openModel"
+    :content="methodDialogContent"
+  >
+    <template #content="{ close }">
       <UCard>
         <template #header>
-          <h2 class="text-base font-semibold">
-            {{ mode === 'edit' ? t('admin.shipping.methods.edit') : t('admin.shipping.methods.create') }}
-          </h2>
+          <div class="flex items-center justify-between gap-3">
+            <h2
+              id="shipping-method-dialog-title"
+              class="text-base font-semibold"
+            >
+              {{ mode === 'edit'
+                ? t('admin.shipping.methods.edit')
+                : t('admin.shipping.methods.create') }}
+            </h2>
+            <UButton
+              color="neutral"
+              variant="ghost"
+              icon="i-lucide-x"
+              :aria-label="t('actions.close')"
+              @click="close()"
+            />
+          </div>
         </template>
 
         <UForm
@@ -215,6 +253,8 @@ async function onSubmit() {
               <UInputNumber
                 v-model="state.sort_order"
                 :min="0"
+                :increment="stepperTab"
+                :decrement="floorDecrement(state.sort_order, 0)"
                 class="w-full"
               />
             </UFormField>
