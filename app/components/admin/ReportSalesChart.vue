@@ -139,7 +139,6 @@ const chartSummary = computed(() =>
           value-key="value"
           size="sm"
           class="w-28"
-          :aria-label="t('admin.reports.chart.currencyLabel')"
         />
       </div>
     </template>

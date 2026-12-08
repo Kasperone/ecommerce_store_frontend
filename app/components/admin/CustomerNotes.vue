@@ -28,6 +28,7 @@ function formatDate(iso: string) {
 }
 
 async function onAdd() {
+  if (busy.value) return
   const body = newBody.value.trim()
   if (!body) return
   formError.value = null
@@ -104,7 +105,8 @@ async function onDelete(noteId: number) {
         <UButton
           icon="i-lucide-plus"
           :label="$t('admin.customers.notes.add')"
-          :disabled="busy || !newBody.trim()"
+          :disabled="false"
+          :aria-disabled="busy || !newBody.trim()"
           @click="onAdd"
         />
       </div>

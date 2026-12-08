@@ -38,6 +38,7 @@ function onAttachExisting(tagId: number) {
 }
 
 async function onAddByName() {
+  if (busy.value) return
   const name = newTag.value.trim()
   if (!name) return
   await attach({ name })
@@ -124,7 +125,8 @@ async function onDetach(tagId: number) {
       <UButton
         icon="i-lucide-plus"
         :label="$t('admin.customers.tags.add')"
-        :disabled="busy || !newTag.trim()"
+        :disabled="false"
+        :aria-disabled="busy || !newTag.trim()"
         @click="onAddByName"
       />
     </div>

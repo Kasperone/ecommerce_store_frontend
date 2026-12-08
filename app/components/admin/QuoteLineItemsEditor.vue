@@ -12,6 +12,7 @@
  * Auto-imported as `<AdminQuoteLineItemsEditor>` (pathPrefix prepends `admin/`).
  */
 import { useI18n } from 'vue-i18n'
+import type { InputNumberProps } from '@nuxt/ui/components/InputNumber.vue'
 import type { QuoteItemCreate, QuoteCurrency } from '~/composables/queries/useQuoteQueries'
 import { formatMoney } from '#shared/utils/money'
 
@@ -87,6 +88,18 @@ const subtotal = computed(() =>
   rows.value.reduce((acc, r) => acc + lineTotal(r), 0),
 )
 
+// Reka's stepper is tabindex -1. Quantity starts at 1 and unit price at 0,
+// both on their minimum, so Decrement would be disabled and leave the tab
+// order. Keep the stop. vue-tsc strips DOM attributes from the stepper type.
+const stepperTab = { tabindex: 0 } as unknown as NonNullable<InputNumberProps['increment']>
+function floorDecrement(value: number | null | undefined, min: number) {
+  return {
+    'tabindex': 0,
+    'disabled': false,
+    'aria-disabled': typeof value === 'number' && value <= min,
+  } as unknown as NonNullable<InputNumberProps['decrement']>
+}
+
 function money(amount: number): string {
   return formatMoney(amount, props.currency, locale.value)
 }
@@ -123,6 +136,8 @@ function money(amount: number): string {
           class="w-28"
           :data-testid="`quote-line-${index}-quantity`"
           :aria-label="t('admin.quotes.lineItems.quantity')"
+          :increment="stepperTab"
+          :decrement="floorDecrement(row.quantity, 1)"
         />
       </UFormField>
 
@@ -134,6 +149,8 @@ function money(amount: number): string {
           class="w-32"
           :data-testid="`quote-line-${index}-unit-price`"
           :aria-label="t('admin.quotes.lineItems.unitPrice')"
+          :increment="stepperTab"
+          :decrement="floorDecrement(row.unitPrice, 0)"
         />
       </UFormField>
 

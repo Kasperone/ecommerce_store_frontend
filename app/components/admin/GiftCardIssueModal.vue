@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { z } from 'zod'
 import { useClipboard } from '@vueuse/core'
+import type { InputNumberProps } from '@nuxt/ui/components/InputNumber.vue'
 import type {
   GiftCardCurrency,
   GiftCardIssueRequest,
@@ -53,6 +54,22 @@ const issuedCard = ref<GiftCardIssueResponse | null>(null)
 const codeOpen = ref(false)
 
 const loading = computed(() => issueGiftCard.isLoading.value)
+
+// Reka's stepper is tabindex -1. The button's own tabindex wins, so Tab
+// reaches the input, then Increment, then Decrement. On create both values
+// are null, so neither button is disabled. At a minimum Reka also sets
+// disabled, which would drop Decrement. Keep the stop. The press handler
+// still no-ops at the minimum, and aria-disabled keeps the muted style.
+// vue-tsc strips DOM attributes from the stepper prop type, so a tabindex-only
+// object is not assignable.
+const stepperTab = { tabindex: 0 } as unknown as NonNullable<InputNumberProps['increment']>
+function floorDecrement(value: number | null, min: number) {
+  return {
+    'tabindex': 0,
+    'disabled': false,
+    'aria-disabled': typeof value === 'number' && value <= min,
+  } as unknown as NonNullable<InputNumberProps['decrement']>
+}
 
 const currencyOptions = computed(() => CURRENCIES.map(c => ({ label: c, value: c })))
 const localeOptions = computed(() => [
@@ -189,6 +206,8 @@ function onCodeDone() {
                 v-model="state.initial_value"
                 :min="0"
                 :step="0.01"
+                :increment="stepperTab"
+                :decrement="floorDecrement(state.initial_value, 0)"
                 class="w-full"
                 data-testid="gift-card-initial-value"
               />
@@ -256,6 +275,8 @@ function onCodeDone() {
               v-model="state.user_id"
               :min="1"
               :step="1"
+              :increment="stepperTab"
+              :decrement="floorDecrement(state.user_id, 1)"
               class="w-full sm:w-48"
             />
           </UFormField>

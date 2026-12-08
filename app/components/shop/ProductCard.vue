@@ -39,6 +39,7 @@ const outOfStock = computed(() => props.product.stock <= 0)
       :to="to"
       class="block"
       :aria-label="displayName"
+      data-testid="product-card-media"
       @click="onSelect"
     >
       <div class="relative aspect-square overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-800">
@@ -78,6 +79,7 @@ const outOfStock = computed(() => props.product.stock <= 0)
       <NuxtLink
         :to="to"
         class="font-medium hover:text-primary line-clamp-2"
+        data-testid="product-card-name"
         @click="onSelect"
       >
         {{ displayName }}
