@@ -28,6 +28,8 @@ test.setTimeout(120_000)
 const QUERY = 'widget'
 
 test.describe('Search fault injection', () => {
+  // Not @mobile: the search box and the Products link this drives sit in the
+  // header bar from `md` up, and inside the closed menu at 412px.
   test('search 503: results degrade to a contained error, page stays usable, recovers when the API returns', async ({ page }) => {
     let failSearch = true
     let searchAttempts = 0

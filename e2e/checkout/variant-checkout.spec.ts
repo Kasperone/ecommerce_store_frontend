@@ -12,7 +12,7 @@ import { KNOWN_ADMIN, randomEphemeralUser } from '../fixtures/testUser'
 test.use({ storageState: { cookies: [], origins: [] } })
 
 test.describe('Variant checkout', () => {
-  test('selecting a size variant on PDP carries variant price + identity through checkout', async ({ page }) => {
+  test('selecting a size variant on PDP carries variant price + identity through checkout', { tag: ['@mobile'] }, async ({ page }) => {
     const api = await ApiClient.create()
     const runId = Date.now()
     const user = randomEphemeralUser()

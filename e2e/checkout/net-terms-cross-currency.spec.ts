@@ -38,7 +38,7 @@ const EUR_RATE = 1.08
 
 test.use({ storageState: { cookies: [], origins: [] } })
 
-test('B2B member pays on account in EUR against a USD limit: option shown, order + credit FX-converted', async ({ page }) => {
+test('B2B member pays on account in EUR against a USD limit: option shown, order + credit FX-converted', { tag: ['@mobile'] }, async ({ page }) => {
   // Heavy multi-route flow — budget like the other money-path specs.
   test.slow()
 

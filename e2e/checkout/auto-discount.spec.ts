@@ -15,6 +15,9 @@ import { KNOWN_ADMIN, randomEphemeralUser } from '../fixtures/testUser'
 test.use({ storageState: { cookies: [], origins: [] } })
 
 test.describe('Automatic discount', () => {
+  // Not @mobile: the live automatic coupon is unscoped, which is why this file
+  // has its own project. The mobile project greps @mobile and does not ignore
+  // this file, so the tag would turn the coupon on beside the other checkouts.
   test('auto-discount previews when subtotal meets threshold and is absent below it', async ({ page }) => {
     const api = await ApiClient.create()
     const runId = Date.now()

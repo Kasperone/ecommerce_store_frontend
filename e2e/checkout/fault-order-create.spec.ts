@@ -31,7 +31,7 @@ test.use({ storageState: { cookies: [], origins: [] } })
 test.setTimeout(240_000)
 
 test.describe('Checkout fault injection', () => {
-  test('order create 500: error shown, cart survives, no order row, then succeeds on retry', async ({ page }) => {
+  test('order create 500: error shown, cart survives, no order row, then succeeds on retry', { tag: ['@mobile'] }, async ({ page }) => {
     const api = await ApiClient.create()
     const runId = Date.now()
     const user = randomEphemeralUser()

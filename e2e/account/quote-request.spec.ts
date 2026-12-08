@@ -15,7 +15,7 @@ test.use({ storageState: { cookies: [], origins: [] } })
 test.setTimeout(120_000)
 
 test.describe('B2B quote request', () => {
-  test('B2B customer requests a server-priced quote from the cart', async ({ page }) => {
+  test('B2B customer requests a server-priced quote from the cart', { tag: ['@mobile'] }, async ({ page }) => {
     const api = await ApiClient.create()
     const runId = Date.now()
     const user = randomEphemeralUser()

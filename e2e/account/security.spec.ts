@@ -15,7 +15,7 @@ test.use({ storageState: { cookies: [], origins: [] } })
 test.setTimeout(120_000)
 
 test.describe('Account security', () => {
-  test('changing password rejects the old credential and accepts the new one', async ({ page }) => {
+  test('changing password rejects the old credential and accepts the new one', { tag: ['@mobile'] }, async ({ page }) => {
     const api = await ApiClient.create()
     const user = randomEphemeralUser()
     const newPassword = 'NewEphemeralPass!2'

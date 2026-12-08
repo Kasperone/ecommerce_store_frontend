@@ -37,7 +37,7 @@ test('register happy path → redirects to /verify-email-sent', async ({ page })
 // trigger emitted nothing, so the tab was completely dead and the business
 // form unreachable. The tab bar is now `<ClientOnly>`; this asserts a real
 // panel swap, not just that the tab is clickable.
-test('sign-up: the Business tab actually reveals the business form', async ({ page }) => {
+test('sign-up: the Business tab actually reveals the business form', { tag: ['@mobile'] }, async ({ page }) => {
   await page.goto('/sign-up')
 
   const businessTab = page.getByRole('tab', { name: /business/i })

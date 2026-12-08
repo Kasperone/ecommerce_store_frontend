@@ -98,6 +98,8 @@ async function englishLeaksOn(page: Page): Promise<Array<{ key: string, en: stri
 }
 
 test.describe('Polish render parity', () => {
+  // Not @mobile: each visit calls browser.newContext(), which does not inherit
+  // the Pixel 7 project, so the tag would re-run this at the desktop viewport.
   test('no English fallback copy renders on /pl/ routes', async ({ browser }) => {
     const api = await ApiClient.create()
     const runId = Date.now()

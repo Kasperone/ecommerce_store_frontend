@@ -50,7 +50,7 @@ test.setTimeout(120_000)
 const ME = '/api/v1/auth/me'
 
 test.describe('Account sessions', () => {
-  test('revoking one session kills its refresh, not its access token', async ({ page }) => {
+  test('revoking one session kills its refresh, not its access token', { tag: ['@mobile'] }, async ({ page }) => {
     const api = await ApiClient.create()
     const user = randomEphemeralUser()
     const runId = randomBytes(3).toString('hex')
@@ -137,7 +137,7 @@ test.describe('Account sessions', () => {
     }
   })
 
-  test('signing out everywhere invalidates access tokens already issued elsewhere', async ({ page }) => {
+  test('signing out everywhere invalidates access tokens already issued elsewhere', { tag: ['@mobile'] }, async ({ page }) => {
     const api = await ApiClient.create()
     const user = randomEphemeralUser()
     const runId = randomBytes(3).toString('hex')

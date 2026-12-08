@@ -14,6 +14,8 @@ test.use({ storageState: { cookies: [], origins: [] } })
 test.setTimeout(180_000)
 
 test.describe('Product reviews', () => {
+  // Not @mobile: the hydration gate is the header Logout control (`hidden`
+  // below `sm`), and approval happens in the admin moderation table.
   // The PDP mounts the reviews section with `hydrate-on-visible`, so its client
   // code (own-review fetch → write form) only runs once it scrolls into view;
   // this spec scrolls it in before engaging the widget. `ProductReviews` also

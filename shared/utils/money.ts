@@ -7,9 +7,12 @@
  * currency — falling back through USD→PLN→EUR when the chosen column is null
  * (the backend guarantees at least one price), and formats via `Intl`.
  *
- * We deliberately use `Intl.NumberFormat` directly rather than vue-i18n's
- * `$n(value, 'currency')`: the project defines no `currency` numberFormat, so
- * `$n` renders empty (the admin product list hit the same and uses Intl too).
+ * `i18n/i18n.config.ts` does define a `currency` number format (en → USD,
+ * pl → PLN, plus a non-locale `eur` key). Storefront prices still go through
+ * `formatMoney` rather than vue-i18n's `$n(value, 'currency')`: the shopper's
+ * currency is chosen independently of the UI locale, so `$n` would lock the
+ * symbol to that locale's single `currency` entry. This module also needs
+ * `currencyDisplay: 'narrowSymbol'` for whichever column was selected.
  */
 
 export type CurrencyCode = 'USD' | 'PLN' | 'EUR'

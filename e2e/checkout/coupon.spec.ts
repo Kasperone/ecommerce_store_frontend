@@ -11,7 +11,7 @@ import { KNOWN_ADMIN, randomEphemeralUser } from '../fixtures/testUser'
 test.use({ storageState: { cookies: [], origins: [] } })
 
 test.describe('Coupon redemption', () => {
-  test('percent coupon discounts the goods subtotal and is recorded on the order', async ({ page }) => {
+  test('percent coupon discounts the goods subtotal and is recorded on the order', { tag: ['@mobile'] }, async ({ page }) => {
     const api = await ApiClient.create()
     const runId = Date.now()
     const user = randomEphemeralUser()

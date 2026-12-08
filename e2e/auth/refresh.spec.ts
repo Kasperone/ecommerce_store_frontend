@@ -22,6 +22,10 @@ test.setTimeout(180_000)
 // cookie to /auth/refresh and replays the rotated Set-Cookie, Pinia hydrates
 // the SSR-populated auth state into the client store, and the client-only
 // header renders the Account button after hydration.
+//
+// Not @mobile: that Account control is `hidden` below `sm`. Pixel 7 is 412px,
+// so the assertion is desktop chrome — the same reason seed.spec.ts stays off
+// the mobile project.
 test('silent refresh → session survives access-token expiry', async ({ page }) => {
   await page.goto('/login')
   await page.waitForLoadState('networkidle')

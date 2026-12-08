@@ -32,7 +32,7 @@ function productionRobots(content: string | null, productionContent: string | nu
 }
 
 test.describe('SEO artifacts', () => {
-  test('robots.txt publishes the production crawl policy and blocks indexing outside production', async ({ request }) => {
+  test('robots.txt publishes the production crawl policy and blocks indexing outside production', { tag: ['@mobile'] }, async ({ request }) => {
     // Staging safety: any non-production deploy must be uncrawlable. E2E runs
     // `npm run dev` with no NUXT_SITE_ENV, so this is the non-production answer.
     const dev = await request.get('/robots.txt')
@@ -70,7 +70,7 @@ test.describe('SEO artifacts', () => {
     expect(body).toMatch(/^Sitemap: https?:\/\/\S+\/sitemap_index\.xml$/m)
   })
 
-  test('a published product reaches the sitemap tree and its PDP emits Product JSON-LD', async ({ page, request }) => {
+  test('a published product reaches the sitemap tree and its PDP emits Product JSON-LD', { tag: ['@mobile'] }, async ({ page, request }) => {
     // Generous budget: dev-server cold compile on the PDP route.
     test.setTimeout(90_000)
 

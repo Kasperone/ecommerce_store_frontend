@@ -57,10 +57,9 @@ E2E_DB_URL=... npm run e2e:ui
 
 ## Layout
 
-**67 committed specs** across 7 area directories plus the root seed spec. Keep
-this count honest — it is load-bearing for how a cold session reasons about
-coverage. The per-feature ledger is
-`<project-root>/.claude/notes/research/2026-07-24-e2e-coverage-matrix.md`.
+**114 committed specs** across 8 area directories plus the root seed spec
+(`e2e/seed.spec.ts`). Keep this count honest — it is the census. A per-feature
+ledger under `.claude/notes/` is not in this repo.
 
 ```
 e2e/
@@ -74,13 +73,14 @@ e2e/
 ├── seed/
 │   └── global-setup.ts   # truncates auth tables + seeds known users (runs once before all tests)
 ├── auth.setup.ts         # logs in KNOWN_USER via API, stashes refresh cookie to playwright/.auth/user.json
-├── account/     (12)     # profile, preferences, security/sessions, addresses, GDPR export, reorder
+├── a11y/        (42)     # focus order, 320px reflow, page-level WCAG sweeps, accessible names
+├── account/     (13)     # profile, currency, orders, security, sessions, privacy, wishlist, reviews, RMA, invoices, quotes, reorder
 ├── admin/       (32)     # the back-office: catalog, orders, staff/RBAC, CMS, settings, reports ...
 ├── auth/         (5)     # login, register, password-reset, refresh, lockout
-├── checkout/    (14)     # cart → single-page checkout, payments, coupons, VAT, PL money path
+├── checkout/    (16)     # cart → checkout, payments, coupons, VAT, gift cards, net terms, PL money path, faults
 ├── collections/  (1)     # manual collections
 ├── search/       (2)     # Meilisearch happy path + 503 fault injection
-└── seo/          (1)     # sitemap / JSON-LD / hreflang / robots artifacts
+└── seo/          (2)     # seo-artifacts (sitemap / JSON-LD / hreflang / robots) + pl-parity
 
 specs/                    # human-readable test plans written by the planner agent
 .claude/agents/           # Playwright test agents: planner / generator / healer (committed)
@@ -107,29 +107,41 @@ await clearUInputNumber(pln)
 
 ## What's NOT here
 
-By *feature*, coverage is broad (see the coverage matrix). What is missing is
-whole **kinds** of test — track this list, not just the feature matrix:
+By *feature*, coverage is broad. What is missing is whole **kinds** of test —
+track this list. There is no feature matrix committed in this repo:
 
 - Click-the-link email flows (covered by backend integration tests)
 - **Firefox** — no Firefox project. Desktop Safari (WebKit) runs the storefront `@smoke` set (seed, login, checkout happy path, collection page). Focus-order, reflow, and the WCAG sweep stay on Chromium.
-- **Mobile viewports** — no device project; the 375px overflow sweep is manual
+- **Mobile viewports** — `playwright.config.ts` has a `mobile` project on
+  Pixel 7 (`grep: /@mobile/`). It is opt-in and thin, and it is not the 320px
+  reflow sweep in `e2e/a11y/reflow.spec.ts`. Specs tagged `@mobile` today:
+  `auth/login.spec.ts` (happy path), `checkout/checkout.spec.ts` (happy path),
+  `checkout/guest-checkout.spec.ts`, `collections/collection-render.spec.ts`,
+  `account/account-panel.spec.ts` (profile edit), and
+  `account/wishlist.spec.ts`. Untagged specs do not run in that project.
 - **Visual regression** — no `toHaveScreenshot`; deliberate (high maintenance
   against a Tailwind app), revisit only for the CMS block registry
 - **Performance / Core Web Vitals** — unmeasured, despite the shipped SEO program
 
 Partially covered, worth knowing the edges of:
 
-- **Polish locale** — 3 specs touch `/pl/` (`checkout/pl-money-path`,
-  `checkout/vat-decomposition`, `seo/seo-artifacts`), all money/SEO paths. No
-  spec asserts that a rendered `/pl/` page is free of English fallback copy —
-  the `app.scripts.audit_translations` pre-deploy gate checks the *data* layer
-  and structurally cannot see the fallback render path.
-- **Fault / error states** — `page.route` fault specs cover search 503
-  (`search/fault-search-unavailable.spec.ts`) and several checkout/admin paths.
-  Payment 500s and offline-at-checkout remain thin.
-- **Page-level a11y** — `axe-core` + `vitest-axe` cover 20+ components, but
-  never a composed page, so landmark structure, heading order, and cross-component
-  duplicate ids stay unchecked. **Tab order** (WCAG 2.4.3) is covered for
+- **Polish locale** — `e2e/seo/pl-parity.spec.ts` asserts that rendered `/pl/`
+  pages are free of English fallback copy (home, products, a product, cart,
+  login, account, and account orders). `/pl/` is also used by
+  `checkout/pl-money-path.spec.ts`, `checkout/vat-decomposition.spec.ts`, and
+  `seo/seo-artifacts.spec.ts`. The `app.scripts.audit_translations` pre-deploy
+  gate still checks the data layer only; it cannot see the vue-i18n fallback
+  path, which is what `pl-parity` asserts.
+- **Fault / error states** — `page.route` specs cover search 503
+  (`search/fault-search-unavailable.spec.ts`), a dropped connection during
+  checkout (`checkout/fault-offline.spec.ts`), an order-create HTTP 500
+  (`checkout/fault-order-create.spec.ts`), and an invoice-download HTTP 500
+  (`account/fault-invoice-download.spec.ts`). A PayU or Stripe provider
+  failure is still uncovered.
+- **Page-level a11y** — `e2e/a11y/wcag.storefront.spec.ts` and
+  `e2e/a11y/wcag.admin.spec.ts` are page-level axe sweeps (harness
+  `e2e/a11y/sweep.ts`, WCAG 2.2 AA). `e2e/a11y/wcag-baseline.json` has 96
+  route keys and every value is an empty list. **Tab order** (WCAG 2.4.3) is covered for
   checkout (`a11y/checkout-focus-order.spec.ts`), for login, password
   recovery, personal sign-up, account profile, and account security
   (`a11y/auth-focus-order.spec.ts`), for the add-address dialog
