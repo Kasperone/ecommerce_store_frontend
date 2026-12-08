@@ -1,212 +1,105 @@
-# Internationalization (i18n) Setup
+# Internationalization (i18n)
 
-## 📁 Structure
+Locales are registered in `nuxt.config.ts`. Number formats and the Polish plural rule live in `i18n/i18n.config.ts`. Storefront prices do not use those number formats; they go through `useCurrencyPreference` and `formatMoney` in `shared/utils/money.ts`.
+
+## Files
+
+`nuxt.config.ts` sets `langDir: 'locales'`, `defaultLocale: 'en'`, and `strategy: 'prefix_except_default'`. Each locale's `files` array is the seven JSON files below. English has no URL prefix; Polish is `/pl/`.
 
 ```
 i18n/
-├── locales/
-│   ├── en/
-│   │   ├── common.json       # Header, footer, navigation, global actions
-│   │   ├── home.json         # Home page specific
-│   │   ├── product.json      # Product pages
-│   │   └── cart.json         # Shopping cart
-│   └── pl/
-│       ├── common.json
-│       ├── home.json
-│       ├── product.json
-│       └── cart.json
-└── README.md
+├── i18n.config.ts          # numberFormats, pluralRules.pl
+└── locales/
+    ├── en/
+    │   ├── common.json
+    │   ├── home.json
+    │   ├── product.json
+    │   ├── cart.json
+    │   ├── legal.json
+    │   ├── cookies.json
+    │   └── blocks.json
+    ├── pl/                 # same seven files
+    └── README.md
 ```
 
-## 🌍 Supported Locales
-
-- **English (en)** - Default locale, USD currency
-- **Polski (pl)** - Polish, PLN currency
-
-## 💰 Currency Handling
-
-### Number Formats
-
-Configured in `nuxt.config.ts`:
+Locale entries use `language` (`en-US`, `pl-PL`), not `iso`:
 
 ```typescript
-numberFormats: {
-  en: {
-    currency: { style: 'currency', currency: 'USD' }
+locales: [
+  {
+    code: 'en',
+    language: 'en-US',
+    name: 'English',
+    files: ['en/common.json', 'en/home.json', 'en/product.json', 'en/cart.json', 'en/legal.json', 'en/cookies.json', 'en/blocks.json'],
   },
-  pl: {
-    currency: { style: 'currency', currency: 'PLN' }
-  }
-}
+  {
+    code: 'pl',
+    language: 'pl-PL',
+    name: 'Polski',
+    files: ['pl/common.json', 'pl/home.json', 'pl/product.json', 'pl/cart.json', 'pl/legal.json', 'pl/cookies.json', 'pl/blocks.json'],
+  },
+]
 ```
 
-### Usage
+## Number formats
 
-**In templates:**
-```vue
-<!-- Using $n helper -->
-<p>{{ $n(99.99, 'currency') }}</p>
-<!-- EN: $99.99 -->
-<!-- PL: 99,99 zł -->
-```
+`numberFormats` is in `i18n/i18n.config.ts`, not `nuxt.config.ts`.
 
-**In script:**
-```typescript
-const { n } = useI18n()
-const price = n(99.99, 'currency')
+- `en.currency` is USD. `pl.currency` is PLN. Both also define a `decimal` format (2 fraction digits).
+- `eur.currency` is EUR. `eur` is not a locale; it is an extra format key on the same object.
+- `pluralRules.pl` is `plPluralIndex` from `shared/utils/plPlural.ts`. English keeps vue-i18n's built-in rule. Polish strings use four forms: `zero | one | few | many`.
 
-// Or using composable
-const { formatPrice } = useCurrency()
-const formatted = formatPrice(99.99)
+## Prices
 
-// Format with specific currency (e.g., EUR)
-const eurPrice = formatPrice(99.99, 'EUR')
-// Result: €99.99
+There is no `useCurrency()` composable and no `formatPrice` helper. The shopper's currency is independent of the UI locale.
 
-// Get all available currencies
-const { availableCurrencies } = useCurrency()
-// [{ code: 'USD', symbol: '$' }, { code: 'PLN', symbol: 'zł' }, { code: 'EUR', symbol: '€' }]
-```
+- `useCurrencyPreference()` (`app/composables/useCurrencyPreference.ts`) returns `{ currency, setCurrency, currencies }`. `currencies` is `CURRENCIES` from `shared/utils/money.ts`: USD, PLN, EUR.
+- First visit defaults with `defaultCurrencyForLocale`: `pl` → PLN, anything else → USD. A guest choice is a `currency` cookie. A signed-in shopper's `preferred_currency` wins after the preferences query resolves.
+- Product payloads expose `price_usd`, `price_pln`, and `price_eur` (each nullable; the backend requires at least one). There is no `prices: { USD, PLN }` object.
+- `selectPrice(product, currency)` picks that column, then falls back USD → PLN → EUR.
+- `formatMoney(amount, currency, locale)` formats with `Intl.NumberFormat` and `currencyDisplay: 'narrowSymbol'`. `formatMoneyCompact` is the chart-axis variant. `locale` only changes separators: `formatMoney(1234.5, 'PLN', 'pl')` is `1234,50 zł` (nbsp before `zł`); `formatMoney(1234.5, 'PLN', 'en')` is `zł 1,234.50`.
 
-### Backend Integration
-
-Backend should return prices in appropriate currency:
-
-```json
-{
-  "product": "Laptop",
-  "prices": {
-    "USD": 999.99,
-    "PLN": 3999.99
-  }
-}
-```
-
-Frontend formats the price based on user locale.
-
-## 📝 Translation Keys Structure
-
-### Common Module (`common.json`)
-- `header.*` - Header navigation
-- `footer.*` - Footer links
-- `navigation.*` - Main navigation
-- `actions.*` - Global actions (save, cancel, etc.)
-- `messages.*` - Global messages
-
-### Home Module (`home.json`)
-- `hero.*` - Hero section
-- `features.*` - Feature cards
-- `cta.*` - Call to action buttons
-- `api.*` - API status messages
-
-### Product Module (`product.json`)
-- `details.*` - Product details
-- `actions.*` - Product actions
-- `stock.*` - Stock status
-- `filters.*` - Filtering options
-
-### Cart Module (`cart.json`)
-- `summary.*` - Cart summary
-- `actions.*` - Cart actions
-- `item.*` - Cart item properties
-- `messages.*` - Cart messages
-
-## 🔧 Adding New Translations
-
-### 1. Add new module file:
-
-```bash
-# English
-touch i18n/locales/en/checkout.json
-
-# Polish
-touch i18n/locales/pl/checkout.json
-```
-
-### 2. Update `nuxt.config.ts`:
+`ShopPriceDisplay` is the storefront wiring:
 
 ```typescript
-i18n: {
-  locales: [
-    {
-      code: 'en',
-      files: [
-        'en/common.json',
-        'en/home.json',
-        'en/product.json',
-        'en/cart.json',
-        'en/checkout.json'  // Add new module
-      ]
-    }
-  ]
-}
+const { t, locale } = useI18n()
+const { currency } = useCurrencyPreference()
+
+const picked = selectPrice(variant ?? product, currency.value)
+const formatted = picked ? formatMoney(picked.amount, picked.currency, locale.value) : null
 ```
 
-### 3. Use in components:
+`$n(amount, 'currency')` is not this path. The `currency` number format exists, and it is tied to the active locale (English → USD, Polish → PLN). A Polish UI can still show USD, so `formatMoney` takes the currency explicitly.
 
-```vue
-<template>
-  <p>{{ t('checkout.shippingAddress') }}</p>
-</template>
-```
+## Top-level keys
 
-## 🌐 Adding New Locale
+Same keys in `en/` and `pl/`. Nested keys are whatever is inside these objects; this list is only the roots.
 
-### 1. Create locale folder:
+| File | Roots |
+|---|---|
+| `common.json` | `impersonation`, `header`, `admin`, `account`, `navigation`, `search`, `footer`, `actions`, `messages`, `auth`, `authExtra`, `wishlist`, `errorPage`, `paymentTerms` |
+| `home.json` | `hero` |
+| `product.json` | `details`, `actions`, `stock`, `catalog`, `pdp`, `category`, `collection`, `productTag`, `reviews`, `price`, `variants`, `giftCard`, `currency`, `omnibus`, `related` |
+| `cart.json` | `cart`, `checkout`, `orders`, `payment` |
+| `legal.json` | `legal` |
+| `cookies.json` | `cookies` |
+| `blocks.json` | `blocks` |
 
-```bash
-mkdir -p i18n/locales/de
-```
+Checkout copy is `cart.json`'s `checkout` object, not a separate `checkout.json`.
 
-### 2. Copy and translate files:
+## Adding a message file
 
-```bash
-cp i18n/locales/en/* i18n/locales/de/
-# Translate all JSON files
-```
+1. Add the JSON under both `i18n/locales/en/` and `i18n/locales/pl/`.
+2. Append the path to **both** `files` arrays in `nuxt.config.ts`. A file that is not listed there is not loaded.
+3. Leave `numberFormats` in `i18n/i18n.config.ts`.
 
-### 3. Add to `nuxt.config.ts`:
+## Adding a locale
 
-```typescript
-i18n: {
-  locales: [
-    { code: 'en', iso: 'en-US', name: 'English', files: [...] },
-    { code: 'pl', iso: 'pl-PL', name: 'Polski', files: [...] },
-    { code: 'de', iso: 'de-DE', name: 'Deutsch', files: [...] }
-  ],
-  numberFormats: {
-    de: {
-      currency: { style: 'currency', currency: 'EUR' }
-    }
-  }
-}
-```
+1. Copy `i18n/locales/en/` to `i18n/locales/<code>/` and translate it.
+2. Add a `locales` entry in `nuxt.config.ts` (`code`, `language`, `name`, `files`).
+3. Add that code's `currency` and `decimal` entries in `i18n/i18n.config.ts`. A new plural rule, if the built-in one is wrong, also goes there.
+4. Prices still need a `CurrencyCode` the shopper can select. That set is `CURRENCIES` / `PRICE_FIELD` in `shared/utils/money.ts`, not the locale list. Adding a currency code is an application change, not a JSON file.
 
-## 📖 Best Practices
+## Checking a locale
 
-1. **Keep keys semantic**: `product.addToCart` not `buttons.button1`
-2. **Use nested structure**: Group related translations
-3. **Parameterized messages**: Use `{variable}` for dynamic content
-   ```json
-   "greeting": "Hello, {name}!"
-   ```
-4. **Pluralization**: Use i18n plural rules
-   ```json
-   "items": "No items | 1 item | {count} items"
-   ```
-
-## 🔍 Testing Translations
-
-```bash
-# Check for missing translations
-npm run dev
-
-# Switch locale in browser
-# Click language switcher (🇺🇸 EN / 🇵🇱 PL)
-```
-
-## 📚 Resources
-
-- [Nuxt i18n Docs](https://i18n.nuxtjs.org/)
-- [Vue I18n Guide](https://vue-i18n.intlify.dev/)
-- [ICU Message Format](https://unicode-org.github.io/icu/userguide/format_parse/messages/)
+`npm run dev`, then the header or footer language button. It renders the current code as `EN` or `PL` and calls `setLocale` to the other one.
