@@ -29,7 +29,9 @@ import { KNOWN_ADMIN, randomEphemeralUser } from '../fixtures/testUser'
 test.use({ storageState: { cookies: [], origins: [] } })
 
 test.describe('Abandoned-cart recovery', () => {
-  test('synced cart → recovery link restores it logged-out → guest completes checkout', { tag: ['@mobile'] }, async ({ page, browser, baseURL }) => {
+  // Not @mobile: the logged-out check looks for the header Login link, which
+  // is `hidden` below `sm`. On Pixel 7 (412px) that link is in the closed menu.
+  test('synced cart → recovery link restores it logged-out → guest completes checkout', async ({ page, browser, baseURL }) => {
     // Heavy multi-route flow across two browser contexts — budget like the
     // other money-path specs (dev-server cold compiles).
     test.slow()
