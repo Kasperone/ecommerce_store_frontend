@@ -22,6 +22,9 @@ test.use({ storageState: { cookies: [], origins: [] } })
 restoreStoreConfigAfterAll(['returns_window_days'])
 
 test.describe('RMA — customer return request', () => {
+  // Not @mobile: this pins the shared returns_window_days key, which is why
+  // the file has its own project. The mobile project greps @mobile and does
+  // not ignore this file, so the tag would move the window under other specs.
   test('customer requests a return for a delivered order and the request is created server-side', async ({ page }) => {
     const api = await ApiClient.create()
     const runId = Date.now()

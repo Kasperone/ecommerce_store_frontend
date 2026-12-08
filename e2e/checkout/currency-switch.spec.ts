@@ -15,6 +15,8 @@ test.use({ storageState: { cookies: [], origins: [] } })
 test.setTimeout(120_000)
 
 test.describe('Currency switch', () => {
+  // Not @mobile: the header switcher is `hidden sm:block`. At 412px the only
+  // copies sit in the closed menu and the below-the-fold footer.
   test('switching the header currency re-prices the PDP from the per-currency column', async ({ page }) => {
     const api = await ApiClient.create()
     const runId = Date.now()

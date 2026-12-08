@@ -27,7 +27,7 @@ import { KNOWN_ADMIN, randomEphemeralUser } from '../fixtures/testUser'
 
 test.use({ storageState: { cookies: [], origins: [] } })
 
-test('B2B member pays on account: option shown, order placed on terms, payment recorded', async ({ page }) => {
+test('B2B member pays on account: option shown, order placed on terms, payment recorded', { tag: ['@mobile'] }, async ({ page }) => {
   // Heavy multi-route flow — budget like the other money-path specs.
   test.slow()
 

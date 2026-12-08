@@ -17,7 +17,7 @@ test.use({ storageState: { cookies: [], origins: [] } })
 test.setTimeout(120_000)
 
 test.describe('Account privacy (GDPR)', () => {
-  test('data export downloads a JSON snapshot containing the account', async ({ page }) => {
+  test('data export downloads a JSON snapshot containing the account', { tag: ['@mobile'] }, async ({ page }) => {
     const api = await ApiClient.create()
     const user = randomEphemeralUser()
     try {
@@ -53,7 +53,7 @@ test.describe('Account privacy (GDPR)', () => {
     }
   })
 
-  test('account deletion anonymizes and blocks further sign-in', async ({ page }) => {
+  test('account deletion anonymizes and blocks further sign-in', { tag: ['@mobile'] }, async ({ page }) => {
     const api = await ApiClient.create()
     const user = randomEphemeralUser()
     try {

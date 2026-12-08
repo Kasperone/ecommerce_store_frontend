@@ -22,7 +22,7 @@ test.use({ storageState: { cookies: [], origins: [] } })
 const PDF_MAGIC = '%PDF-'
 
 test.describe('Invoice PDF', () => {
-  test('a paid order issues a faktura the customer can download from the account page', async ({ page }) => {
+  test('a paid order issues a faktura the customer can download from the account page', { tag: ['@mobile'] }, async ({ page }) => {
     test.slow()
 
     const api = await ApiClient.create()

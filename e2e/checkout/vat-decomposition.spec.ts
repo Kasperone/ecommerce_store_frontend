@@ -28,7 +28,7 @@ const VALID_NIP = '5260250274'
 test.use({ storageState: { cookies: [], origins: [] } })
 
 test.describe('VAT decomposition', () => {
-  test('mixed-rate cart snapshots per-line vat_rate {23, 5} for the faktura split', async ({ page }) => {
+  test('mixed-rate cart snapshots per-line vat_rate {23, 5} for the faktura split', { tag: ['@mobile'] }, async ({ page }) => {
     // Heavy multi-route /pl/ flow with two PDPs — give it the slow budget.
     test.slow()
     const api = await ApiClient.create()

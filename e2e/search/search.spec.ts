@@ -22,7 +22,7 @@ test.use({ storageState: { cookies: [], origins: [] } })
 
 const BACKEND_URL = process.env.E2E_BACKEND_URL ?? 'http://localhost:8000'
 
-test('Meilisearch faceted /search page', async ({ page }) => {
+test('Meilisearch faceted /search page', { tag: ['@mobile'] }, async ({ page }) => {
   test.setTimeout(60_000)
 
   const api = await ApiClient.create()

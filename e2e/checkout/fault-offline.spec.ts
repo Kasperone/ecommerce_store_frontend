@@ -25,7 +25,7 @@ test.use({ storageState: { cookies: [], origins: [] } })
 test.setTimeout(240_000)
 
 test.describe('Checkout fault injection', () => {
-  test('connection drops on order create: error shown, cart survives, no order row, then succeeds when back online', async ({ page }) => {
+  test('connection drops on order create: error shown, cart survives, no order row, then succeeds when back online', { tag: ['@mobile'] }, async ({ page }) => {
     const api = await ApiClient.create()
     const runId = Date.now()
     const user = randomEphemeralUser()

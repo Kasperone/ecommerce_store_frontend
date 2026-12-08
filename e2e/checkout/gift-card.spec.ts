@@ -120,6 +120,9 @@ async function placeOrderWithGiftCard(
 }
 
 test.describe('Gift-card checkout tender', () => {
+  // Not @mobile: these tests flip the shared gift_cards_enabled flag, which is
+  // why they have their own project. The mobile project greps @mobile and does
+  // not ignore this file, so the tag would toggle checkout for the other specs.
   test('partial cover: card debited, order stays pending, amount_due charged', async ({ page }) => {
     // Heavy multi-route flow — budget like the other money-path specs.
     test.slow()

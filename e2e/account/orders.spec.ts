@@ -16,7 +16,7 @@ test.use({ storageState: { cookies: [], origins: [] } })
 test.setTimeout(120_000)
 
 test.describe('Order lifecycle', () => {
-  test('customer can view order history and cancel a pending order', async ({ page }) => {
+  test('customer can view order history and cancel a pending order', { tag: ['@mobile'] }, async ({ page }) => {
     const api = await ApiClient.create()
     const runId = Date.now()
     const user = randomEphemeralUser()

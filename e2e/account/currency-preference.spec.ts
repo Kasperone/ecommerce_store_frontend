@@ -19,6 +19,8 @@ test.use({ storageState: { cookies: [], origins: [] } })
 test.setTimeout(120_000)
 
 test.describe('Currency preference', () => {
+  // Not @mobile: the persistence check reads the header "Select currency"
+  // control, which is hidden below `sm` (Pixel 7 is 412px).
   test('changing shopping currency persists server-side across a reload', async ({ page }) => {
     const api = await ApiClient.create()
     const user = randomEphemeralUser()
