@@ -75,6 +75,14 @@ const companyOptions = computed(() =>
   props.companies.map(c => ({ label: c.name, value: c.id })),
 )
 
+// Reka's menu trigger hardcodes aria-label="Show popup", which hides the
+// placeholder. The closed trigger is named with that placeholder, or the
+// selected company, not the field label.
+const companyTriggerName = computed(() => {
+  const selected = companyOptions.value.find(option => option.value === state.company_id)
+  return selected?.label ?? t('admin.quotes.form.companyPlaceholder')
+})
+
 const currencyOptions = computed(() =>
   CURRENCIES.map(c => ({ label: c, value: c })),
 )
@@ -127,6 +135,7 @@ defineExpose({ state })
           :items="companyOptions"
           value-key="value"
           :placeholder="t('admin.quotes.form.companyPlaceholder')"
+          :aria-label="companyTriggerName"
           class="w-full"
           data-testid="quote-company"
         />
