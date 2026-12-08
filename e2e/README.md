@@ -150,9 +150,29 @@ Partially covered, worth knowing the edges of:
   (`a11y/segment-focus-order.spec.ts`), for the add-tax-rate dialog
   (`a11y/tax-rate-focus-order.spec.ts`), for the new-shipping-zone dialog
   (`a11y/shipping-zone-focus-order.spec.ts`), for the new-shipping-method
-  dialog (`a11y/shipping-method-focus-order.spec.ts`), and for the
-  new-shipping-rate dialog (`a11y/shipping-rate-focus-order.spec.ts`). The
-  other admin routes still have no focus-sequence specs. **320px reflow**
+  dialog (`a11y/shipping-method-focus-order.spec.ts`), for the
+  new-shipping-rate dialog (`a11y/shipping-rate-focus-order.spec.ts`), for
+  the staff role dialog (`a11y/staff-role-focus-order.spec.ts`), for the
+  translation editor (`a11y/translation-focus-order.spec.ts`), for the
+  inventory adjust, restock, and transfer dialogs
+  (`a11y/inventory-adjust-focus-order.spec.ts`,
+  `a11y/inventory-restock-focus-order.spec.ts`,
+  `a11y/inventory-transfer-focus-order.spec.ts`), for the issue-gift-card
+  dialog (`a11y/gift-card-issue-focus-order.spec.ts`), for the new-quote
+  page (`a11y/quote-focus-order.spec.ts`), for the new-draft-order page
+  (`a11y/draft-order-focus-order.spec.ts`), for the CMS new-page dialog
+  (`a11y/cms-page-focus-order.spec.ts`), for the CMS page editor
+  (`a11y/cms-editor-focus-order.spec.ts`), for the add-section dialog
+  (`a11y/cms-add-section-focus-order.spec.ts`), for the publish-page dialog
+  (`a11y/cms-publish-focus-order.spec.ts`), for version history
+  (`a11y/cms-history-focus-order.spec.ts`), for the settings page
+  (`a11y/settings-focus-order.spec.ts`), for the customer detail page
+  (`a11y/customer-detail-focus-order.spec.ts`), for the reports page
+  (`a11y/reports-focus-order.spec.ts`), and for the audit log page
+  (`a11y/audit-log-focus-order.spec.ts`). Review moderation, gift-card
+  edit and adjust, quote detail, draft-order detail, order refunds, return
+  detail, and the audit payload dialog still have no focus-sequence spec
+  because the demo seed has no row that opens them. **320px reflow**
   (WCAG 1.4.10) is covered by
   `a11y/reflow.spec.ts` on home, products, cart, checkout, login, and the
   customer account routes (overview, profile, orders, addresses, security,

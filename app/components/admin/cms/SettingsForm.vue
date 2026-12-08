@@ -216,12 +216,15 @@ const hasFields = computed(() => props.fields.length > 0)
           :value="strValue(field) || '#000000'"
           class="h-9 w-12 rounded border border-default cursor-pointer bg-default"
           :aria-label="field.label"
+          :data-testid="`setting-color-${field.id}`"
           @input="(e) => setField(field.id, (e.target as HTMLInputElement).value)"
         >
         <UInput
           :model-value="strValue(field)"
           placeholder="#000000"
           class="w-32"
+          :aria-label="field.label"
+          :data-testid="`setting-color-hex-${field.id}`"
           @update:model-value="(v) => setField(field.id, v)"
         />
       </div>
