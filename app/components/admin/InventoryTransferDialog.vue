@@ -1,5 +1,18 @@
 <script setup lang="ts">
 import { z } from 'zod'
+import type { InputNumberProps } from '@nuxt/ui/components/InputNumber.vue'
+
+// Reka's stepper is tabindex -1. Quantity starts at 1, the minimum, so
+// Decrement would be disabled and leave the tab order. Keep the stop.
+// vue-tsc strips DOM attributes from the stepper prop type.
+const stepperTab = { tabindex: 0 } as unknown as NonNullable<InputNumberProps['increment']>
+function floorDecrement(value: number | null | undefined, min: number) {
+  return {
+    'tabindex': 0,
+    'disabled': false,
+    'aria-disabled': typeof value === 'number' && value <= min,
+  } as unknown as NonNullable<InputNumberProps['decrement']>
+}
 
 const props = defineProps<{
   open: boolean
@@ -170,6 +183,8 @@ async function onSubmit() {
           <UInputNumber
             v-model="state.quantity"
             :min="1"
+            :increment="stepperTab"
+            :decrement="floorDecrement(state.quantity, 1)"
             class="w-full"
           />
         </UFormField>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { z } from 'zod'
+import type { InputNumberProps } from '@nuxt/ui/components/InputNumber.vue'
 
 const props = defineProps<{
   open: boolean
@@ -19,6 +20,21 @@ const toast = useToast()
 
 const adjustStock = useAdjustStock()
 const setThreshold = useSetLowStockThreshold()
+
+// Reka's stepper is tabindex -1. The button's own tabindex wins, so Tab
+// reaches the input, then Increment, then Decrement. At the minimum Reka
+// also sets disabled, which would drop Decrement. Keep the stop. The press
+// handler still no-ops at the minimum, and aria-disabled keeps the muted style.
+// A null threshold disables neither side. vue-tsc strips DOM attributes from
+// the stepper prop type, so a tabindex-only object is not assignable.
+const stepperTab = { tabindex: 0 } as unknown as NonNullable<InputNumberProps['increment']>
+function floorDecrement(value: number | null | undefined, min: number) {
+  return {
+    'tabindex': 0,
+    'disabled': false,
+    'aria-disabled': typeof value === 'number' && value <= min,
+  } as unknown as NonNullable<InputNumberProps['decrement']>
+}
 
 // Per-warehouse levels for this product + the list of warehouses to pick from.
 const { data: levels } = useProductLevels(() => props.productId)
@@ -188,6 +204,8 @@ async function onSubmit() {
           <UInputNumber
             v-model="state.new_stock"
             :min="0"
+            :increment="stepperTab"
+            :decrement="floorDecrement(state.new_stock, 0)"
             class="w-full"
           />
         </UFormField>
@@ -200,6 +218,8 @@ async function onSubmit() {
           <UInputNumber
             v-model="state.threshold"
             :min="0"
+            :increment="stepperTab"
+            :decrement="floorDecrement(state.threshold, 0)"
             :placeholder="$t('admin.inventory.adjust.thresholdPlaceholder')"
             class="w-full"
           />
