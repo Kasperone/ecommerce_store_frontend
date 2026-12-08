@@ -16,21 +16,23 @@ const DIALOG_TITLE = 'Add a section'
 const FORM_TAB_STEPS = 16
 const REPEAT_LIMIT = 3
 
+// focusTrail reads textContent. Vue drops the whitespace between the two
+// spans, so the preset name and the block name are joined.
 const PRESETS = [
-  'Hero Hero',
-  'Slideshow Slideshow',
-  'Promo strip Promo strip',
-  'Featured products Product grid',
-  'Product carousel Product carousel',
-  'Featured product Featured product',
-  'Collection list Collection list',
-  'Rich text Rich text',
-  'Image with text Image with text',
-  'Image gallery Image gallery',
-  'FAQ FAQ',
-  'Coupon callout Coupon callout',
-  'Spacer Spacer',
-  'Custom HTML Custom HTML',
+  'HeroHero',
+  'SlideshowSlideshow',
+  'Promo stripPromo strip',
+  'Featured productsProduct grid',
+  'Product carouselProduct carousel',
+  'Featured productFeatured product',
+  'Collection listCollection list',
+  'Rich textRich text',
+  'Image with textImage with text',
+  'Image galleryImage gallery',
+  'FAQFAQ',
+  'Coupon calloutCoupon callout',
+  'SpacerSpacer',
+  'Custom HTMLCustom HTML',
 ] as const
 
 type ExpectedStop = {

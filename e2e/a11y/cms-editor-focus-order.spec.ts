@@ -168,7 +168,7 @@ test.describe('CMS page editor focus order', () => {
       { label: 'Move up (collection list)', ok: buttonAt('Move up', 11) },
       { label: 'Move down (collection list)', ok: buttonAt('Move down', 12) },
       { label: 'Remove section (collection list)', ok: buttonAt('Remove section', 13) },
-      { label: 'Product grid', ok: button('Product grid Featured products') },
+      { label: 'Product grid', ok: button('Product gridFeatured products') },
       { label: 'Move up (product grid)', ok: buttonAt('Move up', 15) },
       { label: 'Remove section (product grid)', ok: buttonAt('Remove section', 16) },
       { label: 'Text', ok: text('Text') },

@@ -134,11 +134,12 @@ test.describe('Customer detail page focus order', () => {
 
     await expect(tagName).toBeEnabled({ timeout: 15_000 })
     await expect(tagName).toHaveValue('', { timeout: 5_000 })
-    await expect(addTag).toBeEnabled({ timeout: 5_000 })
+    // aria-disabled keeps the stop. Playwright treats that as not enabled.
+    await expect(addTag).not.toHaveAttribute('disabled', { timeout: 5_000 })
     await expect(addTag).toHaveAttribute('aria-disabled', 'true', { timeout: 5_000 })
     await expect(noteBody).toBeEnabled({ timeout: 5_000 })
     await expect(noteBody).toHaveValue('', { timeout: 5_000 })
-    await expect(addNote).toBeEnabled({ timeout: 5_000 })
+    await expect(addNote).not.toHaveAttribute('disabled', { timeout: 5_000 })
     await expect(addNote).toHaveAttribute('aria-disabled', 'true', { timeout: 5_000 })
     await expect(amount).toBeEnabled({ timeout: 15_000 })
     await expect(amount).toHaveValue('', { timeout: 5_000 })
@@ -147,7 +148,7 @@ test.describe('Customer detail page focus order', () => {
     await expect(currency).toContainText('USD', { timeout: 5_000 })
     await expect(creditNote).toBeEnabled({ timeout: 5_000 })
     await expect(creditNote).toHaveValue('', { timeout: 5_000 })
-    await expect(apply).toBeEnabled({ timeout: 5_000 })
+    await expect(apply).not.toHaveAttribute('disabled', { timeout: 5_000 })
     await expect(apply).toHaveAttribute('aria-disabled', 'true', { timeout: 5_000 })
     await expect(unverify).toBeEnabled({ timeout: 5_000 })
     await expect(disable).toBeEnabled({ timeout: 5_000 })

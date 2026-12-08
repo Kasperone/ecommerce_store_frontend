@@ -167,7 +167,8 @@ test.describe('Staff role dialog focus order', () => {
       const box = dialog.getByRole('checkbox', { name, exact: true })
       await expect(box).toBeVisible({ timeout: 5_000 })
       await expect(box).toBeChecked({ timeout: 5_000 })
-      await expect(box).toBeEnabled({ timeout: 5_000 })
+      // aria-disabled keeps the stop. Playwright treats that as not enabled.
+      await expect(box).not.toHaveAttribute('disabled', { timeout: 5_000 })
       await expect(box).toHaveAttribute('aria-disabled', 'true', { timeout: 5_000 })
     }
 
