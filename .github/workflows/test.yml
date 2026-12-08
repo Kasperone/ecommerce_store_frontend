@@ -521,10 +521,37 @@ jobs:
           docker rm "$cid"
           sudo chown -R "$USER" "$HOME/.cache/ms-playwright"
           ls "$HOME/.cache/ms-playwright"
+          compgen -G "$HOME/.cache/ms-playwright/webkit-*" > /dev/null
+
+      # A cache filled by the copy above already contains WebKit. This only
+      # runs when that cache is missing the build, so a Chromium-only hit
+      # cannot send the Desktop Safari project at a browser that is not there.
+      - name: Ensure the WebKit browser build is present
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          if compgen -G "$HOME/.cache/ms-playwright/webkit-*" > /dev/null; then
+            ls -d "$HOME/.cache/ms-playwright"/webkit-*
+            exit 0
+          fi
+          echo "Cached browsers have no WebKit build; copying from the Playwright image"
+          IMG="mcr.microsoft.com/playwright:v${{ steps.pw.outputs.version }}-noble"
+          docker pull "$IMG"
+          cid=$(docker create "$IMG")
+          mkdir -p "$HOME/.cache/ms-playwright"
+          docker cp "$cid:/ms-playwright/." "$HOME/.cache/ms-playwright/"
+          docker rm "$cid"
+          sudo chown -R "$USER" "$HOME/.cache/ms-playwright"
+          compgen -G "$HOME/.cache/ms-playwright/webkit-*" > /dev/null
+          ls "$HOME/.cache/ms-playwright"
 
       # OS libs the browsers need (apt only — no browser download, so it can't hang).
+      # WebKit is the Desktop Safari project. The image copy above already
+      # includes its build; these packages are what `playwright install-deps`
+      # names for it (libevent, gstreamer, libavif, and the rest).
       - name: Install Playwright system deps
-        run: npx playwright install-deps chromium
+        run: npx playwright install-deps chromium webkit
 
       - name: Save Playwright browser cache
         if: ${{ success() && steps.pw-cache.outputs.cache-hit != 'true' }}

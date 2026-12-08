@@ -31,7 +31,7 @@ cd ecommerce_store_backend
 DATABASE_URL=postgresql://postgres:postgres@localhost:5433/ecommerce_e2e \
   .venv/bin/alembic upgrade head
 
-# Install Chromium for Playwright (one-time)
+# Install Chromium and WebKit for Playwright (one-time)
 cd ../ecommerce_store_frontend
 npm run e2e:install
 ```
@@ -111,7 +111,7 @@ By *feature*, coverage is broad (see the coverage matrix). What is missing is
 whole **kinds** of test — track this list, not just the feature matrix:
 
 - Click-the-link email flows (covered by backend integration tests)
-- **Cross-browser** — Chromium only, no WebKit/Firefox project
+- **Firefox** — no Firefox project. Desktop Safari (WebKit) runs the storefront `@smoke` set (seed, login, checkout happy path, collection page). Focus-order, reflow, and the WCAG sweep stay on Chromium.
 - **Mobile viewports** — no device project; the 375px overflow sweep is manual
 - **Visual regression** — no `toHaveScreenshot`; deliberate (high maintenance
   against a Tailwind app), revisit only for the CMS block registry
