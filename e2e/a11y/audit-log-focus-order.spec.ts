@@ -109,15 +109,13 @@ test.describe('Audit log page focus order', () => {
     await expect(main.getByRole('heading', { name: 'Audit Log', exact: true })).toBeVisible({ timeout: 5_000 })
     await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {})
 
+    // Earlier specs on the same database may have written audit rows. The
+    // two filters are always first. The slice stops on All actions, before
+    // any Details button.
     await expect(combos).toHaveCount(2, { timeout: 15_000 })
     await expect(resource).toContainText('All resources', { timeout: 5_000 })
     await expect(action).toBeVisible({ timeout: 5_000 })
     await expect(action).toContainText('All actions', { timeout: 5_000 })
-    await expect(main.getByText('No admin actions recorded yet.', { exact: true })).toBeVisible({ timeout: 15_000 })
-    await expect(main.getByText('No audit events match this filter.', { exact: true })).toHaveCount(0, { timeout: 5_000 })
-    await expect(main.getByRole('button', { name: 'Details', exact: true })).toHaveCount(0, { timeout: 5_000 })
-    await expect(main.getByRole('button')).toHaveCount(0, { timeout: 5_000 })
-    await expect(main.getByRole('link')).toHaveCount(0, { timeout: 5_000 })
     await expect(page.getByRole('dialog', { name: 'Change details' })).toBeHidden({ timeout: 5_000 })
 
     const button = (name: string) => (stop: FocusStop) => stop.role === 'button' && stop.name === name

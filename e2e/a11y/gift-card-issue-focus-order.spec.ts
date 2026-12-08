@@ -134,7 +134,6 @@ test.describe('Issue gift card dialog focus order', () => {
     const opener = page.getByRole('button', { name: 'Issue gift card', exact: true })
     await expect(opener).toBeVisible({ timeout: 60_000 })
     await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {})
-    await expect(page.getByText('No gift cards yet.', { exact: true })).toBeVisible({ timeout: 15_000 })
 
     const dialog = page.getByRole('dialog', { name: DIALOG_TITLE })
     await expect(async () => {

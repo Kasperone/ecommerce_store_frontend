@@ -114,19 +114,14 @@ test.describe('Reports page focus order', () => {
     await expect(main.getByRole('heading', { name: 'Reports', exact: true })).toBeVisible({ timeout: 5_000 })
     await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {})
 
-    // Settled empty range: the control set inside main is final.
-    await expect(main.getByText('No revenue in this date range.', { exact: true })).toBeVisible({ timeout: 15_000 })
-    await expect(main.getByText('No sales in this date range.', { exact: true })).toHaveCount(2, { timeout: 15_000 })
-    await expect(main.getByText('No refunds in this date range.', { exact: true })).toBeVisible({ timeout: 15_000 })
-    await expect(main.locator('input[type="date"]')).toHaveCount(2, { timeout: 5_000 })
-    const granularity = main.getByRole('combobox')
-    await expect(granularity).toHaveCount(1, { timeout: 5_000 })
-    await expect(granularity).toContainText('Daily', { timeout: 5_000 })
+    // The filters and Export sit in the header, ahead of the chart. A shard
+    // that already recorded sales still tabs From, To, Daily, Export first.
+    await expect(main.locator('input[type="date"]')).toHaveCount(2, { timeout: 15_000 })
+    const granularity = main.getByRole('combobox').first()
+    await expect(granularity).toContainText('Daily', { timeout: 15_000 })
     const exportCsv = main.getByRole('button', { name: 'Export CSV', exact: true })
     await expect(exportCsv).toBeVisible({ timeout: 5_000 })
     await expect(exportCsv).toBeEnabled({ timeout: 5_000 })
-    await expect(main.getByRole('button')).toHaveCount(1, { timeout: 5_000 })
-    await expect(main.getByRole('link')).toHaveCount(0, { timeout: 5_000 })
 
     const button = (name: string) => (stop: FocusStop) => stop.role === 'button' && stop.name === name
     const text = (name: string) => (stop: FocusStop) => stop.role === 'textbox' && stop.name === name

@@ -91,30 +91,31 @@ async function describeFocus(page: Page): Promise<string> {
 }
 
 test.describe('Publish-page dialog focus order', () => {
-  async function openEnglishHome(page: Page): Promise<void> {
+  async function openPromoStripDraft(page: Page): Promise<{ api: ApiClient, pageId: number, token: string }> {
     const api = await ApiClient.create()
-    try {
-      const { refreshCookie } = await api.loginViaApi(KNOWN_ADMIN.email, KNOWN_ADMIN.password)
-      await page.context().addCookies([{
-        name: refreshCookie.name,
-        value: refreshCookie.value,
-        domain: refreshCookie.domain,
-        path: refreshCookie.path,
-        httpOnly: refreshCookie.httpOnly,
-        secure: refreshCookie.secure,
-        sameSite: refreshCookie.sameSite,
-      }])
-      const row = await api.getPageRow('home', 'en')
-      expect(row, 'English home page must already exist').not.toBeNull()
-      await page.goto(`/admin/pages/${row!.id}`)
-    }
-    finally {
-      await api.dispose()
-    }
+    const { refreshCookie, accessToken } = await api.loginViaApi(KNOWN_ADMIN.email, KNOWN_ADMIN.password)
+    await page.context().addCookies([{
+      name: refreshCookie.name,
+      value: refreshCookie.value,
+      domain: refreshCookie.domain,
+      path: refreshCookie.path,
+      httpOnly: refreshCookie.httpOnly,
+      secure: refreshCookie.secure,
+      sameSite: refreshCookie.sameSite,
+    }])
+    const created = await api.createPage(accessToken, {
+      slug: `e2e-focus-publish-${Date.now()}`,
+      type: 'standard',
+      locale: 'en',
+      sections: [{ type: 'promo-strip', settings: { text: '' } }],
+    })
+    await page.goto(`/admin/pages/${created.id}`)
+    return { api, pageId: created.id, token: accessToken }
   }
 
   test('opening Publish page traps focus, and Cancel restores Publish @smoke', async ({ page }) => {
-    await openEnglishHome(page)
+    const opened = await openPromoStripDraft(page)
+    try {
     const main = page.getByRole('main')
     const opener = main.getByRole('button', { name: 'Publish', exact: true })
     await expect(opener).toBeVisible({ timeout: 60_000 })
@@ -162,5 +163,10 @@ test.describe('Publish-page dialog focus order', () => {
     await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
     await expect(dialog).toBeHidden({ timeout: 5_000 })
     await expect(opener).toBeFocused({ timeout: 5_000 })
+    }
+    finally {
+      await opened.api.deletePage(opened.token, opened.pageId)
+      await opened.api.dispose()
+    }
   })
 })
