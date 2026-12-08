@@ -96,6 +96,15 @@ const contactOptions = computed<ContactOption[]>(() => {
   return opts
 })
 
+// Reka's combobox trigger hardcodes aria-label="Show popup", which hides the
+// visible placeholder. The closed trigger is named with that placeholder (or
+// the selected contact), not the field label "Primary contact".
+const primaryContactTriggerLabel = computed(() => {
+  if (primaryUserId.value == null) return t('admin.companies.primaryContact.placeholder')
+  const match = contactOptions.value.find(option => option.value === primaryUserId.value)
+  return match?.label ?? primaryContactEmail.value ?? t('admin.companies.primaryContact.placeholder')
+})
+
 const onContactSearch = useDebounceFn((term: string) => {
   contactSearch.value = term
 }, 250)
@@ -353,6 +362,7 @@ async function onSubmit() {
               value-key="value"
               searchable
               :placeholder="t('admin.companies.primaryContact.placeholder')"
+              :aria-label="primaryContactTriggerLabel"
               :search-input="{ placeholder: t('admin.companies.primaryContact.searchPlaceholder') }"
               class="w-full"
               data-testid="company-primary-contact"

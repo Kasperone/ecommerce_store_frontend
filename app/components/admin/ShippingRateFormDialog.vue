@@ -111,6 +111,33 @@ const { errorMessage, applyApiError } = useValidatedForm(formRef, {
 const zoneOptions = computed(() => props.zones.map(z => ({ value: z.id, label: z.name })))
 const methodOptions = computed(() => props.methods.map(m => ({ value: m.id, label: m.name })))
 
+// Reka's stepper is tabindex -1. The button's own tabindex wins, so Tab reaches
+// the input, then Increment, then Decrement. Amount and the preview numbers
+// create at 0, so Decrement is at the floor: Reka would set disabled and drop
+// it from the order. Keep the stop. The press handler still no-ops at the
+// minimum, and aria-disabled keeps the muted style. Free-above creates empty,
+// so neither of its buttons is disabled.
+const stepperTab = { tabindex: 0 }
+function floorDecrement(value: number | null | undefined, min: number) {
+  return {
+    'tabindex': 0,
+    'disabled': false,
+    'aria-disabled': typeof value === 'number' && value <= min,
+  }
+}
+
+// Reka's combobox trigger hardcodes aria-label="Show popup", which hides the
+// visible placeholder. Each closed trigger is named with that placeholder (or
+// the selected row), not the field label.
+const zoneTriggerLabel = computed(() => {
+  const zone = props.zones.find(item => item.id === state.zone_id)
+  return zone?.name ?? t('admin.shipping.rates.zonePlaceholder')
+})
+const methodTriggerLabel = computed(() => {
+  const method = props.methods.find(item => item.id === state.method_id)
+  return method?.name ?? t('admin.shipping.rates.methodPlaceholder')
+})
+
 // Resolved shipping for the probe (subtotal, weight) pair — same precedence
 // as the backend: free-above → weight-tiers → subtotal-tiers → flat.
 const previewAmount = computed(() =>
@@ -204,6 +231,14 @@ const submitDisabled = computed(
   () => state.zone_id === undefined || state.method_id === undefined || state.amount < 0,
 )
 
+// A disabled Save drops out of the tab order. On create the zone and method
+// are unset, so the button would vanish from the cycle. Keep the stop:
+// aria-disabled while it cannot submit, and the handler still no-ops.
+function onFooterSave() {
+  if (loading.value || submitDisabled.value) return
+  hiddenSubmitRef.value?.click()
+}
+
 async function onSubmit() {
   if (submitDisabled.value) return
   errorMessage.value = ''
@@ -257,13 +292,28 @@ async function onSubmit() {
 </script>
 
 <template>
-  <UModal v-model:open="openModel">
-    <template #content>
+  <UModal
+    v-model:open="openModel"
+    :content="{ 'aria-labelledby': 'shipping-rate-dialog-title' }"
+  >
+    <template #content="{ close }">
       <UCard>
         <template #header>
-          <h2 class="text-base font-semibold">
-            {{ mode === 'edit' ? t('admin.shipping.rates.edit') : t('admin.shipping.rates.create') }}
-          </h2>
+          <div class="flex items-center justify-between gap-3">
+            <h2
+              id="shipping-rate-dialog-title"
+              class="text-base font-semibold"
+            >
+              {{ mode === 'edit' ? t('admin.shipping.rates.edit') : t('admin.shipping.rates.create') }}
+            </h2>
+            <UButton
+              color="neutral"
+              variant="ghost"
+              icon="i-lucide-x"
+              :aria-label="t('actions.close')"
+              @click="close()"
+            />
+          </div>
         </template>
 
         <UForm
@@ -296,6 +346,7 @@ async function onSubmit() {
                 :items="zoneOptions"
                 value-key="value"
                 :placeholder="t('admin.shipping.rates.zonePlaceholder')"
+                :aria-label="zoneTriggerLabel"
                 :disabled="mode === 'edit'"
                 class="w-full"
               />
@@ -310,6 +361,7 @@ async function onSubmit() {
                 :items="methodOptions"
                 value-key="value"
                 :placeholder="t('admin.shipping.rates.methodPlaceholder')"
+                :aria-label="methodTriggerLabel"
                 :disabled="mode === 'edit'"
                 class="w-full"
               />
@@ -339,6 +391,8 @@ async function onSubmit() {
               v-model="state.amount"
               :min="0"
               :step="0.01"
+              :increment="stepperTab"
+              :decrement="floorDecrement(state.amount, 0)"
               class="w-full"
             />
           </UFormField>
@@ -353,6 +407,8 @@ async function onSubmit() {
                 v-model="state.free_above_subtotal"
                 :min="0"
                 :step="0.01"
+                :increment="stepperTab"
+                :decrement="floorDecrement(state.free_above_subtotal, 0)"
                 class="flex-1"
               />
               <UButton
@@ -391,6 +447,8 @@ async function onSubmit() {
                   :min="0"
                   :step="0.01"
                   :placeholder="t('admin.shipping.rates.tiers.minSubtotal')"
+                  :increment="stepperTab"
+                  :decrement="floorDecrement(tier.min_subtotal, 0)"
                   class="flex-1"
                 />
                 <span class="text-muted">→</span>
@@ -399,6 +457,8 @@ async function onSubmit() {
                   :min="0"
                   :step="0.01"
                   :placeholder="t('admin.shipping.rates.tiers.amount')"
+                  :increment="stepperTab"
+                  :decrement="floorDecrement(tier.amount, 0)"
                   class="flex-1"
                 />
                 <UButton
@@ -446,6 +506,8 @@ async function onSubmit() {
                   :min="0"
                   :step="0.1"
                   :placeholder="t('admin.shipping.rates.weightTiers.maxWeightKg')"
+                  :increment="stepperTab"
+                  :decrement="floorDecrement(tier.max_weight_kg, 0)"
                   class="flex-1"
                 />
                 <span class="text-muted">kg →</span>
@@ -454,6 +516,8 @@ async function onSubmit() {
                   :min="0"
                   :step="0.01"
                   :placeholder="t('admin.shipping.rates.weightTiers.amount')"
+                  :increment="stepperTab"
+                  :decrement="floorDecrement(tier.amount, 0)"
                   class="flex-1"
                 />
                 <UButton
@@ -486,6 +550,9 @@ async function onSubmit() {
                 v-model="previewSubtotal"
                 :min="0"
                 :step="0.01"
+                :aria-label="t('admin.shipping.rates.preview.subtotal')"
+                :increment="stepperTab"
+                :decrement="floorDecrement(previewSubtotal, 0)"
                 class="w-32"
               />
               <span class="text-muted">{{ t('admin.shipping.rates.preview.weight') }}:</span>
@@ -493,6 +560,9 @@ async function onSubmit() {
                 v-model="previewWeightKg"
                 :min="0"
                 :step="0.1"
+                :aria-label="t('admin.shipping.rates.preview.weight')"
+                :increment="stepperTab"
+                :decrement="floorDecrement(previewWeightKg, 0)"
                 class="w-28"
               />
               <span class="text-muted">kg →</span>
@@ -522,8 +592,9 @@ async function onSubmit() {
             <UButton
               color="primary"
               :loading="loading"
-              :disabled="submitDisabled"
-              @click="hiddenSubmitRef?.click()"
+              :disabled="false"
+              :aria-disabled="submitDisabled"
+              @click="onFooterSave"
             >
               {{ t('actions.save') }}
             </UButton>

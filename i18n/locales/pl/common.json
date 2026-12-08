@@ -3622,6 +3622,7 @@
   "actions": {
     "save": "Zapisz",
     "cancel": "Anuluj",
+    "close": "Zamknij",
     "delete": "Usuń",
     "edit": "Edytuj",
     "loading": "Ładowanie...",

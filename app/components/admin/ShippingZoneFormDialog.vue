@@ -74,6 +74,32 @@ const { errorMessage, applyApiError } = useValidatedForm(formRef, {
 
 const countryItems = computed(() => countryOptions(locale.value as SupportedLocale))
 
+// Reka's stepper is tabindex -1. The button's own tabindex wins, so Tab reaches
+// the input, then Increment, then Decrement. Sort order creates at 0, so
+// Decrement is at the floor: Reka would set disabled and drop it from the
+// order. Keep the stop. The press handler still no-ops at the minimum, and
+// aria-disabled keeps the muted style. The volumetric divisor creates empty,
+// so neither of its buttons is disabled.
+const stepperTab = { tabindex: 0 }
+function floorDecrement(value: number | null | undefined, min: number) {
+  return {
+    'tabindex': 0,
+    'disabled': false,
+    'aria-disabled': typeof value === 'number' && value <= min,
+  }
+}
+
+// Reka's combobox trigger hardcodes aria-label="Show popup", which hides the
+// visible placeholder. The closed trigger is named with that placeholder (or
+// the selected country names), not the field label "Countries".
+const countriesTriggerLabel = computed(() => {
+  if (state.country_codes.length === 0) return t('admin.shipping.zones.countriesPlaceholder')
+  const labels = countryItems.value
+    .filter(item => state.country_codes.includes(item.value))
+    .map(item => item.label)
+  return labels.length > 0 ? labels.join(', ') : t('admin.shipping.zones.countriesPlaceholder')
+})
+
 watch(
   () => props.open,
   (isOpen) => {
@@ -145,13 +171,28 @@ async function onSubmit() {
 </script>
 
 <template>
-  <UModal v-model:open="openModel">
-    <template #content>
+  <UModal
+    v-model:open="openModel"
+    :content="{ 'aria-labelledby': 'shipping-zone-dialog-title' }"
+  >
+    <template #content="{ close }">
       <UCard>
         <template #header>
-          <h2 class="text-base font-semibold">
-            {{ mode === 'edit' ? t('admin.shipping.zones.edit') : t('admin.shipping.zones.create') }}
-          </h2>
+          <div class="flex items-center justify-between gap-3">
+            <h2
+              id="shipping-zone-dialog-title"
+              class="text-base font-semibold"
+            >
+              {{ mode === 'edit' ? t('admin.shipping.zones.edit') : t('admin.shipping.zones.create') }}
+            </h2>
+            <UButton
+              color="neutral"
+              variant="ghost"
+              icon="i-lucide-x"
+              :aria-label="t('actions.close')"
+              @click="close()"
+            />
+          </div>
         </template>
 
         <UForm
@@ -203,6 +244,8 @@ async function onSubmit() {
               <UInputNumber
                 v-model="state.sort_order"
                 :min="0"
+                :increment="stepperTab"
+                :decrement="floorDecrement(state.sort_order, 0)"
                 class="w-full"
               />
             </UFormField>
@@ -228,6 +271,7 @@ async function onSubmit() {
               multiple
               value-key="value"
               :placeholder="t('admin.shipping.zones.countriesPlaceholder')"
+              :aria-label="countriesTriggerLabel"
               class="w-full"
             />
           </UFormField>
@@ -242,6 +286,8 @@ async function onSubmit() {
               :min="1"
               :step="100"
               :placeholder="t('admin.shipping.zones.dimDivisorPlaceholder')"
+              :increment="stepperTab"
+              :decrement="floorDecrement(state.dim_divisor, 1)"
               class="w-full sm:max-w-xs"
             />
           </UFormField>

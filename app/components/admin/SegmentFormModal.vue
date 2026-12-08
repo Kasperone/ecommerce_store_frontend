@@ -91,6 +91,20 @@ const error = ref<unknown>(null)
 const isEdit = computed(() => props.segment !== null)
 const loading = computed(() => createSegment.isLoading.value || updateSegment.isLoading.value)
 
+// Reka's stepper is tabindex -1. The button's own tabindex wins, so Tab reaches
+// the input, then Increment, then Decrement. On create the three values are
+// null, so neither button is disabled. At the floor Reka also sets disabled,
+// which would drop Decrement; keep the stop. The press handler still no-ops
+// at the minimum, and aria-disabled keeps the muted style.
+const stepperTab = { tabindex: 0 }
+function floorDecrement(value: number | null | undefined, min: number) {
+  return {
+    'tabindex': 0,
+    'disabled': false,
+    'aria-disabled': typeof value === 'number' && value <= min,
+  }
+}
+
 const currencyOptions = computed(() =>
   CURRENCIES.map(c => ({ label: c, value: c })),
 )
@@ -104,6 +118,17 @@ const roleOptions = computed(() => [
 const tagSelectItems = computed(() =>
   tagOptions.value.map(tag => ({ label: tag.name, value: tag.id })),
 )
+
+// Reka's combobox trigger hardcodes aria-label="Show popup", which hides the
+// visible placeholder. The closed trigger is named with that placeholder (or
+// the selected tag names), not the field label "Tags".
+const tagsTriggerLabel = computed(() => {
+  if (state.tag_ids.length === 0) return t('admin.segments.form.tagsPlaceholder')
+  const labels = tagSelectItems.value
+    .filter(item => state.tag_ids.includes(item.value))
+    .map(item => item.label)
+  return labels.length > 0 ? labels.join(', ') : t('admin.segments.form.tagsPlaceholder')
+})
 
 const schema = computed(() =>
   z.object({
@@ -322,6 +347,7 @@ async function onSubmit() {
               value-key="value"
               multiple
               :placeholder="t('admin.segments.form.tagsPlaceholder')"
+              :aria-label="tagsTriggerLabel"
               class="w-full"
             />
           </UFormField>
@@ -348,6 +374,8 @@ async function onSubmit() {
               v-model="state.min_order_count"
               :min="0"
               :step="1"
+              :increment="stepperTab"
+              :decrement="floorDecrement(state.min_order_count, 0)"
               class="w-full"
             />
           </UFormField>
@@ -360,6 +388,8 @@ async function onSubmit() {
               v-model="state.max_order_count"
               :min="0"
               :step="1"
+              :increment="stepperTab"
+              :decrement="floorDecrement(state.max_order_count, 0)"
               class="w-full"
             />
           </UFormField>
@@ -375,6 +405,8 @@ async function onSubmit() {
               v-model="state.min_total_spent"
               :min="0"
               :step="0.01"
+              :increment="stepperTab"
+              :decrement="floorDecrement(state.min_total_spent, 0)"
               class="w-full"
             />
           </UFormField>
