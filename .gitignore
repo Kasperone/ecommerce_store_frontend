@@ -36,6 +36,7 @@ logs
 /playwright/.auth/
 /playwright/.test-results/
 /playwright/.mcp-output/
+/playwright/.cwv/
 /playwright-report/
 /test-results/
 
