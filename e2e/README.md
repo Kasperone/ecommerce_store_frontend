@@ -121,7 +121,6 @@ track this list. There is no feature matrix committed in this repo:
   `account/wishlist.spec.ts`. Untagged specs do not run in that project.
 - **Visual regression** — no `toHaveScreenshot`; deliberate (high maintenance
   against a Tailwind app), revisit only for the CMS block registry
-- **Performance / Core Web Vitals** — unmeasured, despite the shipped SEO program
 
 Partially covered, worth knowing the edges of:
 
@@ -189,6 +188,55 @@ Partially covered, worth knowing the edges of:
   `a11y/reflow.spec.ts` on home, products, cart, checkout, login, and the
   customer account routes (overview, profile, orders, addresses, security,
   wishlist).
+
+## Performance / Core Web Vitals
+
+`npm run cwv` (`scripts/measure-cwv.ts`) records **lab** LCP, INP, and CLS
+for the storefront pages this README already names: home, products, a
+product, cart, checkout, login, the collection page, account, and account
+orders. Cart and checkout get one localStorage line so the measured page is
+the filled cart and the checkout form, not the empty state.
+
+| Metric | What the script records |
+|---|---|
+| **LCP** | Largest Contentful Paint (`largest-contentful-paint`), read before the click |
+| **INP** | Event Timing duration of one click — the cookie banner's "Accept all", or Tab if that button is not there. One interaction, not the field p98. Not Lighthouse Total Blocking Time. A click shorter than 16ms is below Chrome's Event Timing threshold and is reported as `<16` |
+| **CLS** | Sum of `layout-shift` entries with no recent input, from navigation until shortly after that click |
+
+This is not CrUX / field data, and it does not call a hosted auditor. No
+GitHub secret, analytics id, or production URL. CPU and network are not
+throttled. Public routes are warmed once (so a Vite cold compile is not
+the LCP) and then measured in a fresh context (cold cache).
+
+`nuxt dev` — the server `npm run e2e` starts — is slower than a production
+build, and the script warms the account routes on that server so the Vite
+compile is not their LCP. A production build has nothing to compile, so
+those routes are measured on the first load. For a reading closer to a
+built storefront, run `npm run build && npm run preview` and set
+`CWV_BASE_URL` to that origin (`localhost`, the same host the refresh
+cookie is issued for).
+
+**Not part of Frontend CI.** A full Lighthouse pass per page is too slow
+and too noisy for the `e2e` job, and these numbers move with the machine.
+`npm run e2e` does not launch this script. It also does not fail on
+Google's "good" cutoffs (LCP ≤ 2.5s, INP ≤ 200ms, CLS ≤ 0.1); those are
+for reading the table. The process exits non-zero only when a route does
+not render or LCP never arrives.
+
+Same stack as the suite: backend up, `E2E_DB_URL` pointing at
+`ecommerce_e2e`. The run registers a throwaway customer for the account
+routes and deletes that user afterwards. Unless both `CWV_PRODUCT_SLUG`
+and `CWV_COLLECTION_SLUG` are set, it also creates a product and a
+collection as `KNOWN_ADMIN` and deletes those afterwards. Set both slugs
+to measure an existing catalog instead of creating one.
+
+```bash
+E2E_DB_URL=postgresql://postgres:postgres@localhost:5433/ecommerce_e2e \
+  npm run cwv
+```
+
+A JSON copy of the run is written to `playwright/.cwv/latest.json`
+(gitignored).
 
 ## Flags / known issues
 
