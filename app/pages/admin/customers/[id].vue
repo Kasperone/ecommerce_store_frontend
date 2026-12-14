@@ -29,7 +29,11 @@ const formError = ref<ProblemDetails | null>(null)
 
 // The backend rejects an admin disabling/unverifying their own account; mirror
 // that in the UI by disabling those actions when viewing yourself.
-const isSelf = computed(() => !!customer.value && auth.user?.email === customer.value.email)
+// CustomerDetail is a UserResponse, so the record id is the user id.
+const isSelf = computed(() => {
+  const userId = auth.user?.id
+  return userId != null && userId === customer.value?.id
+})
 const busy = computed(() =>
   updateMutation.isLoading.value || unlockMutation.isLoading.value || resetMutation.isLoading.value,
 )

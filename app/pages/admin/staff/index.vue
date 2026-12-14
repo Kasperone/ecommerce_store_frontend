@@ -50,13 +50,12 @@ function fullName(member: StaffResponse) {
   return `${member.first_name} ${member.last_name}`.trim() || member.email
 }
 
-// Informational only: highlight the acting admin's own row. We match by email
-// because the hand-rolled UserResponse type carries no id. The actual
-// self-lockout / last-active-admin protection is enforced by the backend and
-// surfaced via the dialog's ErrorAlert — we never pre-disable here.
+// Informational only: highlight the acting admin's own row by user id.
+// The actual self-lockout / last-active-admin protection is enforced by the
+// backend and surfaced via the dialog's ErrorAlert — we never pre-disable here.
 function isSelf(member: StaffResponse) {
-  const email = authStore.user?.email
-  return !!email && email === member.email
+  const userId = authStore.user?.id
+  return userId != null && userId === member.id
 }
 
 const columns: TableColumn<StaffResponse>[] = [
