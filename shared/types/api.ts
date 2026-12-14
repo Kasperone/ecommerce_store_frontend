@@ -1,9 +1,8 @@
 /**
  * Shared TypeScript types for API requests and responses.
  *
- * Catalog types are re-exported from the auto-generated `api.gen.ts`
+ * Shapes are re-exported from the auto-generated `api.gen.ts`
  * (`npm run gen:types` against a running local backend regenerates it).
- * Auth types remain hand-rolled here until a follow-up migrates them.
  */
 
 import type { components } from './api.gen'
@@ -197,53 +196,14 @@ export type StripeCheckoutResponse = components['schemas']['StripeCheckoutRespon
 export type StripeConfigResponse = components['schemas']['StripeConfigResponse']
 export type StripePaymentIntentResponse = components['schemas']['StripePaymentIntentResponse']
 
-// User-related types
-export interface UserResponse {
-  email: string
-  first_name: string
-  last_name: string
-  phone?: string | null
-  locale: 'en' | 'pl' // preferred language for transactional emails
-  is_active: boolean
-  is_verified: boolean
-  role: 'CUSTOMER' | 'ADMIN'
-  // Granular staff permissions (see shared/constants/capabilities.ts). An owner
-  // implicitly holds every capability. Present on every /auth/me response; the
-  // admin UI gates off these via the auth store's `isOwner` / `can()`.
-  is_owner: boolean
-  // The RAW stored grants — what the staff edit form round-trips.
-  capabilities: string[]
-  // The same grants expanded through the backend's write-implies-read table
-  // (`IMPLIED_READS`), which is never stored on the row. This is what `can()`
-  // tests; gating on `capabilities` above would make the UI stricter than the
-  // API for every `*:read` capability. Optional so a fixture or an older
-  // backend degrades rather than blanking the admin UI.
-  effective_capabilities?: string[]
-  created_at: string
-  updated_at: string
-
-  // Company data (optional)
-  company_name?: string | null
-  company_tax_id?: string | null
-  company_address_street?: string | null
-  company_address_city?: string | null
-  company_address_postal_code?: string | null
-  company_address_country?: string | null
-  company_address_state?: string | null
-}
-
-// Auth-related types
-export interface TokenResponse {
-  access_token: string
-  token_type: string
-}
-
-// Generic single-message response (e.g. /auth/register, /auth/resend-verification).
-// The backend returns the same shape regardless of whether the email is new,
-// already registered, or already verified — to prevent account enumeration.
-export interface MessageResponse {
-  message: string
-}
+// Auth — generated. Call sites keep `TokenResponse` / `MessageResponse`;
+// those names alias the OpenAPI `Token` and `GenericMessage` schemas.
+// `UserResponse.effective_capabilities` is required on the generated schema
+// (a computed expansion of the stored grants). The auth store still falls
+// back to the raw `capabilities` array when a payload omits it.
+export type UserResponse = components['schemas']['UserResponse']
+export type TokenResponse = components['schemas']['Token']
+export type MessageResponse = components['schemas']['GenericMessage']
 
 // Error types
 export interface ApiError {
