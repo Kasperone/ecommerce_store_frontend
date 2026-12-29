@@ -62,9 +62,9 @@ vi.mock('~/composables/queries/useStaffQueries', () => ({
   useUpdateStaff: () => ({ isLoading: ref(false), mutateAsync: vi.fn() }),
 }))
 
-// The acting admin is admin@example.com → row 1 gets the "you" badge.
+// The acting admin is user id 1 → row 1 gets the "you" badge.
 mockNuxtImport('useAuthStore', () => () => ({
-  user: { email: 'admin@example.com' },
+  user: { id: 1, email: 'admin@example.com' },
 }))
 
 // Capture what the dialog is opened with.
@@ -150,7 +150,7 @@ describe('admin/staff page', () => {
 
   it('flags the acting admin\'s own row with the "you" badge', async () => {
     const wrapper = await mountPage()
-    // The "You" badge text appears exactly once (only on the matching email).
+    // The "You" badge text appears exactly once (only on the matching user id).
     const youCount = wrapper.text().split('You').length - 1
     expect(youCount).toBe(1)
   })

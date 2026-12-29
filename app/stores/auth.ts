@@ -573,7 +573,17 @@ export const useAuthStore = defineStore('auth', () => {
    */
   const updateProfile = async (
     payload: Partial<
-      Omit<UserResponse, 'email' | 'is_active' | 'is_verified' | 'role' | 'created_at' | 'updated_at'>
+      Omit<
+        UserResponse,
+        | 'id'
+        | 'email'
+        | 'is_active'
+        | 'is_verified'
+        | 'role'
+        | 'created_at'
+        | 'updated_at'
+        | 'effective_capabilities'
+      >
     >,
   ) => {
     try {

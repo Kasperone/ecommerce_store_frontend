@@ -16,6 +16,7 @@ import type { UserResponse } from '#shared/types/api'
  */
 
 const USER: UserResponse = {
+  id: 7,
   email: 'shopper@example.com',
   first_name: 'Ada',
   last_name: 'Lovelace',
@@ -26,6 +27,7 @@ const USER: UserResponse = {
   role: 'CUSTOMER',
   is_owner: false,
   capabilities: [],
+  effective_capabilities: [],
   created_at: '2026-05-28T00:00:00Z',
   updated_at: '2026-05-28T00:00:00Z',
 }
